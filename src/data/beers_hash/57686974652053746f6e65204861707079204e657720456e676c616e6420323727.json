@@ -1,0 +1,21 @@
+{
+  "bid": 7219191,
+  "beer_name": "Happy New England ’27",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7219191_b47bf_sm.jpeg",
+  "beer_abv": 6.4,
+  "beer_slug": "white-stone-happy-new-england-27",
+  "beer_ibu": 37,
+  "beer_description": "New England IPA\r\nABV: 6.4%\r\nPlato: 16%\r\nIBU: 37\r\nHops: Bru-1, Enigma, Simcoe Cryo\r\n\r\nЧто нужно для идеального Нового года? Красивая ёлка, мандарины, компания близких и бодрящие напитки для настроения. Happy New England — новогодний NEIPA для тёплых встреч, шумных друзей, трогательных тостов и веры в чудеса под бой курантов!",
+  "created_at": "Mon, 12 Oct 2026 09:57:03 +0000",
+  "beer_style": "IPA - New England / Hazy",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 58,
+  "id": "white-stone-happy-new-england-27",
+  "brewery": "white-stone",
+  "term": "White Stone Happy New England 27'",
+  "parsed_term": "White Stone Happy New England 27'",
+  "hash": "57686974652053746f6e65204861707079204e657720456e676c616e6420323727"
+}
