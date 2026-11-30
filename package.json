@@ -31,21 +31,21 @@
 		"test": "playwright test"
 	},
 	"devDependencies": {
-		"@astrojs/sitemap": "^3.7.4",
-		"@playwright/test": "^1.65.0",
-		"@types/node": "^26.6.6",
-		"dotenv": "^18.0.9",
-		"prettier": "^3.9.10",
+		"@astrojs/sitemap": "^3.7.6",
+		"@playwright/test": "^1.65.1",
+		"@types/node": "^26.6.11",
+		"dotenv": "^18.0.10",
+		"prettier": "^3.10.1",
 		"prettier-plugin-astro": "^1.1.2",
 		"typescript": "^7.0.2"
 	},
 	"dependencies": {
-		"astro": "^7.4.10",
-		"axios": "^1.21.0",
+		"astro": "^7.4.13",
+		"axios": "^1.21.1",
 		"axios-retry": "^4.5.0",
 		"cheerio": "^1.2.0",
 		"micromatch": "^4.0.8",
-		"node-xlsx": "^0.24.0"
+		"node-xlsx": "^0.25.0"
 	},
 	"engines": {
 		"node": ">=24.22.1"
