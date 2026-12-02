@@ -1,0 +1,21 @@
+{
+  "bid": 6350935,
+  "beer_name": "Ceska Desitka (Чешская Деситка)",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-6350935_73e6c_sm.jpeg",
+  "beer_abv": 4,
+  "beer_slug": "4brewers-ceska-desitka-cheshskaia-desitka",
+  "beer_ibu": 0,
+  "beer_description": "Светлый, сбалансированный лагер. Чистый солодовый вкус, благородная горчинка хмеля и сухой, освежающий финиш.\r\nЭтот, уже народный, стиль берет свое начало в богемских пивоварнях, где вековые рецепты оттачивались под звон колоколов и тосты на площадях. Напиток получается золотистым и легким, как летний ветер в Карловых Варах и звон бокалов в пражских пивных. Во время производства от сияния золота и тяжести медалей ни один пивовар не пострадал.",
+  "created_at": "Thu, 24 Jul 2025 12:48:00 +0000",
+  "beer_style": "Lager - Světlé (Czech Pale)",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 928,
+  "id": "4brewers-ceska-desitka-cheshskaia-desitka",
+  "brewery": "4brewers-ru",
+  "term": "4brewers Ceska Desitka",
+  "parsed_term": "4brewers Ceska Desitka",
+  "hash": "3462726577657273204365736b612044657369746b61"
+}
