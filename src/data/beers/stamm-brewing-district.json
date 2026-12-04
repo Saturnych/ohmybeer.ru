@@ -1,0 +1,21 @@
+{
+  "bid": 3238529,
+  "beer_name": "District",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-3238529_f37f7_sm.jpeg",
+  "beer_abv": 5.3,
+  "beer_slug": "stamm-brewing-district",
+  "beer_ibu": 30,
+  "beer_description": "",
+  "created_at": "Mon, 20 May 2019 08:44:25 +0000",
+  "beer_style": "Lager - IPL (India Pale Lager)",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 2643,
+  "id": "stamm-brewing-district",
+  "brewery": "stamm-brewing",
+  "term": "Stamm District",
+  "parsed_term": "Stamm District",
+  "hash": "5374616d6d204469737472696374"
+}
