@@ -13,9 +13,7 @@ export const axiosRetryConfig = (axiosClient: any = axios, config?: Record<strin
 			retryCondition(error: any) {
 				const status = error.response?.status;
 				return (
-					status === 503 ||
-					status === 429 ||
-					axiosRetry.isNetworkOrIdempotentRequestError(error)
+					status === 503 || status === 429 || axiosRetry.isNetworkOrIdempotentRequestError(error)
 				);
 			},
 		};

@@ -212,7 +212,18 @@
     "style": "Lager",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52"
+    "updatedAt": "2026-12-05T19:52",
+    "brewery_name": "Velka Morava",
+    "brewery_slug": "velka-morava",
+    "brewery_type": "Micro Brewery",
+    "beer_name": "Золотой Ярлык 120 Дней Выдержки",
+    "beer_label": "https://assets.untappd.com/site/beer_logos/beer-5254667_7ac38_sm.jpeg",
+    "beer_slug": "velka-morava-zolotoi-iarlyk-120-dnei-vyderzhki",
+    "beer_abv": 5.4,
+    "beer_ibu": 0,
+    "beer_style": "Lager - Dortmunder / Export",
+    "term": "Velka Morava Золотой ярлык 120 дней выдержки",
+    "hash": "56656c6b61204d6f7261766120d097d0bed0bbd0bed182d0bed0b920d18fd180d0bbd18bd0ba2031323020d0b4d0bdd0b5d0b920d0b2d18bd0b4d0b5d180d0b6d0bad0b8"
   },
   {
     "id": 10,

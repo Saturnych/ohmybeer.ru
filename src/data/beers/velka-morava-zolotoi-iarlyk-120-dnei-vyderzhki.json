@@ -1,0 +1,21 @@
+{
+  "bid": 5254667,
+  "beer_name": "Золотой Ярлык 120 Дней Выдержки",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-5254667_7ac38_sm.jpeg",
+  "beer_abv": 5.4,
+  "beer_slug": "velka-morava-zolotoi-iarlyk-120-dnei-vyderzhki",
+  "beer_ibu": 0,
+  "beer_description": "Special batch of our flagship Dortmunder Lager, brewed with a single decoction, hopped with two varieties of the Old World, based on hight-quality malted barley, lagered for 120 days.\r\n\r\nСпециальный бэтч нашего флагманского дортмундера, сваренный отварочным методом, из отборного базового солода, охмелённый двумя сортами старого света, выдержанный в лагерном танке в течение 120 дней.",
+  "created_at": "Tue, 28 Feb 2023 14:24:12 +0000",
+  "beer_style": "Lager - Dortmunder / Export",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 1890,
+  "id": "velka-morava-zolotoi-iarlyk-120-dnei-vyderzhki",
+  "brewery": "velka-morava",
+  "term": "Velka Morava Золотой ярлык 120 дней выдержки",
+  "parsed_term": "Velka Morava Золотой ярлык 120 дней выдержки",
+  "hash": "56656c6b61204d6f7261766120d097d0bed0bbd0bed182d0bed0b920d18fd180d0bbd18bd0ba2031323020d0b4d0bdd0b5d0b920d0b2d18bd0b4d0b5d180d0b6d0bad0b8"
+}

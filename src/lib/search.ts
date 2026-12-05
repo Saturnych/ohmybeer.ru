@@ -30,9 +30,9 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 	}
 
 	if (!beer || !brewery) {
-		let { beers, term, parsed_term, found } = await searchBeer(searchstring);
-
-		if (!found) {
+		const searchResult: Record<string, any> = await searchBeer(searchstring);
+		let { beers, term, parsed_term, found = 0 } = searchResult;
+		if (found < 1) {
 			const searched = await searchBeer(tap.beer);
 			if (searched.found) {
 				beers = searched.beers;
@@ -41,18 +41,19 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 				parsed_term = searched.parsed_term;
 			}
 		}
-		if (found && found > 0 && Array.isArray(beers?.items)) {
+		if (found > 0 && Array.isArray(beers?.items)) {
 			let matchedIndex = -1;
 			for (let ind = 0; ind < beers.items.length; ind++) {
-				const breweryMatches: boolean = tap.brewery
-					? micromatch.isMatch(
-							beers.items[ind].brewery.brewery_name.trim(),
-							`${tap.brewery.trim()}*`,
-						)
-					: !tap.brewery;
+				const breweryMatches: boolean =
+					tap.brewery?.length > 0
+						? micromatch.isMatch(
+								beers.items[ind].brewery.brewery_name.trim().toLowerCase(),
+								`${tap.brewery.trim().toLowerCase()}*`,
+							)
+						: !tap.brewery;
 				const beerMatches: boolean = micromatch.isMatch(
-					beers.items[ind].beer.beer_name.trim(),
-					`${tap.beer.trim()}*`,
+					beers.items[ind].beer.beer_name.trim().toLowerCase(),
+					`${tap.beer.trim().toLowerCase()}*`,
 				);
 				if (breweryMatches && beerMatches) {
 					matchedIndex = ind;

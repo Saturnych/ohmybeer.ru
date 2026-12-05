@@ -5,7 +5,9 @@ const metrikaID = siteData.seo.metrikaID;
 ---
 
 <!-- Yandex.Metrika counter -->
-<script is:inline set:html={`
+<script
+	is:inline
+	set:html={`
 	(function (m, e, t, r, i, k, a) {
 		m[i] =
 			m[i] ||
@@ -34,7 +36,8 @@ const metrikaID = siteData.seo.metrikaID;
 		accurateTrackBounce: true,
 		trackLinks: true,
 	});
-`} />
+`}
+/>
 <noscript>
 	<div>
 		<img

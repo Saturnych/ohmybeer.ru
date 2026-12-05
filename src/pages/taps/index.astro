@@ -16,8 +16,6 @@ import Layout from '$/layouts/Layout.astro';
 const { DEV } = import.meta.env;
 
 let { taps, updatedAt }: { taps: any[]; updatedAt: string } = await getPriceTableData();
-if (DEV) console.log('taps[0]', taps[0]);
-
 if (!taps?.length) {
 	const tapsCollection: Record<string, any>[] = await getCollection('taps');
 	if (tapsCollection?.length > 0) {
@@ -30,14 +28,14 @@ if (!taps?.length) {
 		});
 	}
 }
-if (DEV)
-	console.log(
-		'taps found:',
-		taps.filter((tap) => tap.raw.includes('Velka Morava')),
-	);
 
 const { taps: enrichedTaps } = await searchTaps(taps || []);
-taps = enrichedTaps;
+if (DEV)
+	console.log(
+		'enrichedTaps found:',
+		enrichedTaps.filter((tap) => tap.brewery_name && tap.brewery_name.includes('Velka Morava')),
+	);
+taps = enrichedTaps?.length > 0 ? enrichedTaps : taps;
 if (taps.length > 0) {
 	saveJsonFile(taps, './src/data/search.json');
 	const filenames: string[] = ['./src/data/rozliv.xlsx', './src/data/rozliv.xls'];
