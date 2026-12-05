@@ -1,4 +1,5 @@
 ---
+import micromatch from 'micromatch';
 import { getCollection } from 'astro:content';
 import { getPriceTableData } from '$/lib/price';
 import { searchTaps } from '$/lib/search';
@@ -30,11 +31,6 @@ if (!taps?.length) {
 }
 
 const { taps: enrichedTaps } = await searchTaps(taps || []);
-if (DEV)
-	console.log(
-		'enrichedTaps found:',
-		enrichedTaps.filter((tap) => tap.brewery_name && tap.brewery_name.includes('Velka Morava')),
-	);
 taps = enrichedTaps?.length > 0 ? enrichedTaps : taps;
 if (taps.length > 0) {
 	saveJsonFile(taps, './src/data/search.json');
@@ -43,12 +39,18 @@ if (taps.length > 0) {
 	const pricelist = workbook?.length > 0 ? workbook[0].data || [] : [];
 	taps = taps
 		.map((tap) => {
-			let { beer, brewery, hash, raw } = tap;
+			let { beer, brewery, hash, name, raw } = tap;
 			if (!hash) hash = hashWithTextEncoder(`${brewery ? brewery + ' ' : ''}${beer}`);
 			let price: number = 0;
-			if (pricelist?.length > 0 && raw) {
+			if (pricelist?.length > 0) {
 				const row: any[] | undefined = pricelist.find(
-					(item) => typeof item?.[0] === 'string' && item[0].trim().startsWith(raw),
+					(item) =>
+						typeof item?.[0] === 'string' &&
+						(micromatch.isMatch(item[0].trim().toLowerCase(), raw.trim().toLowerCase()) ||
+							micromatch.isMatch(
+								item[0].replace(/ {2,}/g, ' ').trim().toLowerCase(),
+								name.replace(/ {2,}/g, ' ').trim().toLowerCase(),
+							)),
 				);
 				if (DEV) console.log(row);
 				const last: number = (row?.length || 0) - 1;
