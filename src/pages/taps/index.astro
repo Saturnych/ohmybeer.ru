@@ -30,7 +30,11 @@ if (!taps?.length) {
 		});
 	}
 }
-if (DEV) console.log('taps[0]', taps[0]);
+if (DEV)
+	console.log(
+		'taps found:',
+		taps.filter((tap) => tap.raw.includes('Velka Morava')),
+	);
 
 const { taps: enrichedTaps } = await searchTaps(taps || []);
 taps = enrichedTaps;
