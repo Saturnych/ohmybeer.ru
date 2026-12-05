@@ -20,7 +20,7 @@ export const untappdOauthUri = (): string => {
 };
 
 export const untappdAuthGetToken = async (code: string): Promise<string> => {
-	let access_token: string;
+	let access_token = '';
 	try {
 		if ((PRIVATE_UNTAPPD_AUTH_URL || '').length > 0) {
 			const authURI: string = `${PRIVATE_UNTAPPD_AUTH_URL}/?client_id=${PRIVATE_UNTAPPD_CLIENT_ID}&client_secret=${PRIVATE_UNTAPPD_CLIENT_SECRET}&response_type=code&redirect_url=${PUBLIC_UNTAPPD_REDIRECT_URL}&code=${code}`;
@@ -31,10 +31,9 @@ export const untappdAuthGetToken = async (code: string): Promise<string> => {
 				},
 			});
 			const data = await response.json();
-			access_token =
-				data?.meta?.http_code === 200 && !!data.response?.access_token
-					? data.response?.access_token
-					: '';
+			if (data?.meta?.http_code === 200) {
+				access_token = data?.response?.access_token ?? '';
+			}
 		}
 	} catch (err) {
 		console.error('untappdAuthGetToken error:', err);

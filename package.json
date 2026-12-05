@@ -27,12 +27,14 @@
 		"preview": "astro preview --host --mode development --port 3333",
 		"astro": "astro",
 		"format": "prettier . --write",
+		"check": "tsc --noEmit",
 		"playwright": "playwright install",
 		"test": "playwright test"
 	},
 	"devDependencies": {
 		"@astrojs/sitemap": "^3.7.6",
 		"@playwright/test": "^1.65.1",
+		"@types/micromatch": "^4.0.10",
 		"@types/node": "^26.6.11",
 		"dotenv": "^18.0.10",
 		"prettier": "^3.10.1",

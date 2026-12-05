@@ -9,17 +9,14 @@ export const axiosRetryConfig = (axiosClient: any = axios, config?: Record<strin
 		config = {
 			retries: 5, // Number of retries (Defaults to 3)
 			//retryDelay: (...arg) => axiosRetry.exponentialDelay(...arg, 1000), // Exponential delay with backoff of 1000ms
-			retryDelay: (retryCount) => retryCount * 2000, // Increase timeout by 2000ms per retry
-			//retryCondition: () => true, // Retry all errors
-			retryCondition(error) {
-				// Conditional check the error status code
-				switch (error.response.status) {
-					case 503:
-					case 429:
-						return true; // Retry request with response status code 503 or 429
-					default:
-						return false; // Do not retry the others
-				}
+			retryDelay: (retryCount: number) => retryCount * 2000,
+			retryCondition(error: any) {
+				const status = error.response?.status;
+				return (
+					status === 503 ||
+					status === 429 ||
+					axiosRetry.isNetworkOrIdempotentRequestError(error)
+				);
 			},
 		};
 	axiosRetry(axiosClient, config);
@@ -30,8 +27,8 @@ export const axiosRequest = async (
 	baseURL: string,
 	headers: Record<string, any> = {},
 	type: 'get' | 'put' | 'post' | 'patch' | 'delete' = 'get',
-	data: Buffer | string | object = null,
-	params: Record<string, any> = null,
+	data: Buffer | string | object | null = null,
+	params: Record<string, any> | null = null,
 	retryConfig?: Record<string, any>,
 	cb?: Function,
 	eb?: Function,
@@ -39,14 +36,17 @@ export const axiosRequest = async (
 	try {
 		const axiosClient = axios.create({ baseURL, headers });
 		axiosRetryConfig(axiosClient, retryConfig);
+		const config = params ? { params } : undefined;
+		const request =
+			type === 'get' || type === 'delete'
+				? axiosClient[type](uri, config)
+				: axiosClient[type](uri, data, config);
 		if (cb) {
-			return axiosClient[type](uri, data, params).then((resp) => cb(resp));
-		} else {
-			return axiosClient[type](uri, data, params);
+			return request.then((resp) => cb(resp));
 		}
+		return request;
 	} catch (error) {
 		console.error('axiosRequest error:', error);
-		// if (axios.isAxiosError(error)) {}
 		return eb ? eb(error) : { error };
 	}
 };
@@ -91,25 +91,29 @@ export const saveJsonFile = (data: Record<string, any>, filename: string): boole
 	}
 };
 
-export type ExcelRecords = Record<string, { name: string; data: any[] }>[] | null;
+export type ExcelSheet = { name: string; data: any[][] };
+export type ExcelRecords = ExcelSheet[] | null;
 
 export const parseExcelFile = (filename: string): ExcelRecords => {
 	if (!fileExists(filename)) {
 		return null;
 	}
-	return xlsx.parse(filename);
+	return xlsx.parse(filename) as ExcelSheet[];
 };
 
 export const parseExcelFiles = (filenames: string[]): ExcelRecords => {
-	let records: ExcelRecords = [];
+	let records: ExcelSheet[] = [];
 	for (let i = 0; i < filenames.length; i++) {
-		const res: ExcelRecords = parseExcelFile(filenames[i]);
+		const res = parseExcelFile(filenames[i]);
 		if (res) records = records.concat(res);
 	}
 	return records;
 };
 
-export const postForm = async (frm: Record<string, unknown>, uri: string): Record<string, any> => {
+export const postForm = async (
+	frm: Record<string, unknown>,
+	uri: string,
+): Promise<Record<string, any>> => {
 	const ret = {
 		status: 400,
 		error: true,
@@ -132,8 +136,8 @@ export const postForm = async (frm: Record<string, unknown>, uri: string): Recor
 	} catch (err) {
 		console.error(err);
 		ret.error = true;
-		ret.message = err.message || 'Error';
-		ret.data = err;
+		ret.message = err instanceof Error ? err.message : 'Error';
+		ret.data = err as object;
 	}
 	return ret;
 };
@@ -145,27 +149,14 @@ export const normalize = (str: string): string => {
 		.trim();
 };
 
-export const parseCookieHeader = (header: string): Record<string, string> => {
-	const cookies = {};
-	if (!!!header) return cookies;
-	const arr = header.split(',').map((ck) => {
-		const cookie = ck.trim().split(';')[0].split('=');
-		cookies[cookie[0]] = cookie[1];
-		return {
-			[cookie[0]]: cookie[1],
-		};
-	});
-	return cookies;
-};
-
-export const delay = (cb, ms: number = 0) => setTimeout(() => cb(), ms);
+export const delay = (cb: () => void, ms: number = 0) => setTimeout(() => cb(), ms);
 
 export const sleep = async (ms: number = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const timeout = async (ms: number, result?: unknown) =>
 	new Promise((resolve) => setTimeout(() => resolve(result), ms));
 
-export const promiseState = async (p: Promise): Promise<string> => {
+export const promiseState = async (p: Promise<unknown>): Promise<string> => {
 	const t = {};
 	return Promise.race([p, t]).then(
 		(v) => (v === t ? 'pending' : 'fulfilled'),
@@ -198,7 +189,7 @@ export const getRandomString = (num: number = 8): string =>
 		.toString(36)
 		.slice(-1 * (num > 36 ? 36 : num));
 
-export const hashCode = (text: string): string => {
+export const hashCode = (text: string): number => {
 	let hash = 0,
 		chr;
 	if (text?.length > 0) {
@@ -215,18 +206,18 @@ export const hashWithTextEncoder = (text: string, sep: string = ''): string => {
 	return [...new TextEncoder().encode(text)].map((b) => b.toString(16).padStart(2, '0')).join(sep);
 };
 
-export const stringToBase64 = (str) => {
+export const stringToBase64 = (str: string) => {
 	// first we use encodeURIComponent to get percent-encoded UTF-8,
 	// then we convert the percent encodings into raw bytes which
 	// can be fed into btoa.
 	return btoa(
-		encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function toSolidBytes(match, p1) {
-			return String.fromCharCode('0x' + p1);
+		encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function toSolidBytes(_match, p1) {
+			return String.fromCharCode(Number('0x' + p1));
 		}),
 	);
 };
 
-export const base64ToString = (str) => {
+export const base64ToString = (str: string) => {
 	// Going backwards: from bytestream, to percent-encoding, to original string.
 	return decodeURIComponent(
 		atob(str)
@@ -257,11 +248,11 @@ export const arrayBufferToBase64 = (buffer: ArrayBuffer | Uint8Array) => {
 };
 
 export const parseFingerprint2 = (
-	comps: unknown[] = [],
-): { components: unknown[]; hash: string } => {
-	const components: unknown[] = {};
+	comps: { key: string; value: unknown }[] = [],
+): { components: Record<string, unknown>; hash: string } => {
+	const components: Record<string, unknown> = {};
 	let sum = 0;
-	if (Array.isArray(comps) && comps?.length > 0) {
+	if (Array.isArray(comps) && comps.length > 0) {
 		comps.forEach((comp) => {
 			components[comp.key] = comp.value;
 			sum += Number(hashCode(JSON.stringify(comp.value)));

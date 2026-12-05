@@ -9,9 +9,23 @@ export const getStaticPaths = async () => {
 	return beers.map((item) => ({ params: { slug: item.beer_slug } }));
 };
 
-const beerCollection = await getEntry('beers', Astro.params.slug);
+const slug = Astro.params.slug;
+if (!slug) {
+	return Astro.redirect('/404');
+}
+const beerCollection = await getEntry('beers', slug);
+if (!beerCollection) {
+	return Astro.redirect('/404');
+}
 const beer: Record<string, any> = beerCollection.data;
-const breweryCollection = await getEntry('breweries', beer.brewery.id);
+const breweryId = typeof beer.brewery === 'string' ? beer.brewery : beer.brewery?.id;
+if (!breweryId) {
+	return Astro.redirect('/404');
+}
+const breweryCollection = await getEntry('breweries', breweryId);
+if (!breweryCollection) {
+	return Astro.redirect('/404');
+}
 const brewery: Record<string, any> = breweryCollection.data;
 //console.log(`\nbrewery:`, brewery?.brewery_name);
 //console.log(`beer:`, beer?.beer_name);
@@ -45,7 +59,11 @@ const description = `${brewery.brewery_name} - ${beer.beer_name}: ${beer.beer_de
 				<h3 class="article-card__title">
 					{brewery.brewery_name} - {beer.beer_name}
 				</h3>
-				{!!beer.beer_description && <p class="article-card__excerpt" set:html={beer.beer_description ? beer.beer_description.replace(/[\n]+/g, '<br />').trim() : ''}></p>}
+				{!!beer.beer_description && (
+					<p class="article-card__excerpt article-card__excerpt--multiline">
+						{beer.beer_description.trim()}
+					</p>
+				)}
 				<div class="articles__grid">
     				<div>
                         <span class="badge badge--featured">Чекинов в UNTAPPD: {beer.checkin_count}</span>
@@ -77,7 +95,7 @@ const description = `${brewery.brewery_name} - ${beer.beer_name}: ${beer.beer_de
 <style>
 	.articles__grid {
 		display: grid;
-		grid-template-columns: 1fr);
+		grid-template-columns: 1fr;
 		gap: var(--space-2);
 		margin-top: var(--space-2);
 	}
@@ -182,6 +200,10 @@ const description = `${brewery.brewery_name} - ${beer.beer_name}: ${beer.beer_de
 		line-height: var(--leading-relaxed);
 		margin-bottom: var(--space-4);
 		flex: 1;
+	}
+
+	.article-card__excerpt--multiline {
+		white-space: pre-line;
 	}
 
 	.article-card__author {

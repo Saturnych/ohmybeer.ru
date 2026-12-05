@@ -7,7 +7,6 @@ const breweries = defineCollection({
 	loader: glob({
 		pattern: '**/*.json',
 		base: './src/data/breweries',
-		parser: (text) => JSON.parse(text),
 	}),
 	schema: z.object({
 		brewery_id: z.number(),
@@ -33,7 +32,6 @@ const beers = defineCollection({
 	loader: glob({
 		pattern: '**/*.json',
 		base: './src/data/beers',
-		parser: (text) => JSON.parse(text),
 	}),
 	schema: z.object({
 		bid: z.number(),

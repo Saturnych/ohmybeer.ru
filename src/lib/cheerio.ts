@@ -3,44 +3,67 @@ import * as cheerio from 'cheerio';
 
 const { DEV } = import.meta.env;
 
-export const getLocatorHtml = (source: string, path: string): string => {
+export type TapRow = {
+	id: number;
+	tap: number;
+	raw: string;
+	name: string;
+	brewery?: string;
+	beer: string;
+	style?: string;
+	format?: string;
+	country?: string;
+	updatedAt: string;
+};
+
+export type TableData = {
+	taps: TapRow[];
+	updatedAt: string;
+};
+
+export const getLocatorHtml = (source: string, path: string): string | null => {
 	const $ = cheerio.load(source);
-	//$('title').text(title);
-	//const html = $.html(); // <Fragment set:html={html}>
 	return $(path).html();
 };
 
-export const getTable = (source: string): string => {
+export const getTable = (source: string): string | null => {
 	return getLocatorHtml(source, 'div[id=table-row]');
 };
 
-export const getTableData = (source: string): string => {
+export const getTableData = (source: string): TableData => {
+	const empty: TableData = { taps: [], updatedAt: new Date().toISOString() };
+	if (!source) return empty;
+
 	const $ = cheerio.load(source);
-	const [updateDate]: [string] = $('p[id=update-date]').html().split(': ').reverse();
-	const updated: string[] = updateDate
+	const updateHtml = $('p[id=update-date]').html();
+	if (!updateHtml) return empty;
+
+	const [updateDate] = updateHtml.split(': ').reverse();
+	const updated: string[] = (updateDate || '')
 		.split(' ')
 		.map((m) => m.trim())
 		.filter((f) => !!f);
+	if (updated.length < 2) return empty;
+
 	const updatedAt: string = `${updated[0]
 		.split('.')
 		.map((m) => m.trim())
 		.reverse()
 		.join('-')}T${updated[1]}`;
 	if (DEV) console.log('getTableData updatedAt:', updatedAt);
-	const taps: object[] = [];
+
+	const taps: TapRow[] = [];
 	const table = $('div[id=table-row]').find('.table').find('tbody').children('tr');
 	table.each((id, el) => {
 		const tap: number = Number($(el).find('.tap-num').text().trim());
 		const raw: string = $(el).find('.tap-name').text().trim();
 		const name: string = raw.replace(`"`, ` - `).replace(`"`, ``);
-		// Augustine - Карт-Бланш (Blanche), РОЗЛИВ, Россия
-		// Black Sheep Irish Stout, РОЗЛИВ, Россия
 		const parsed: string[] = name
 			.split(' - ')
 			.map((m) => m.trim())
 			.filter((f) => !!f);
-		const [brewery, data]: [string, string[]] =
-			parsed?.length > 1
+		const [brewery, data]: [string | undefined, string[]] =
+			parsed.length > 1
 				? [
 						parsed[0].replaceAll(`&`, ``),
 						parsed[1]
@@ -51,12 +74,12 @@ export const getTableData = (source: string): string => {
 					]
 				: [
 						undefined,
-						parsed[0]
+						(parsed[0] || '')
 							.split(',')
 							.map((m) => m.trim())
 							.filter((f) => !!f),
 					];
-		const [beer, style]: string[] = data[0]
+		const [beer, style]: string[] = (data[0] || '')
 			.split('(')
 			.map((m) => m.replaceAll(')', '').trim())
 			.filter((f) => !!f);

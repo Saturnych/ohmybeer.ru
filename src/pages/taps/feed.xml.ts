@@ -3,34 +3,53 @@ import { getCollection, getEntry } from 'astro:content';
 import { encodeHTMLEntities } from '$/lib/utils';
 import pkg from '$/lib/pkg';
 
+type Offer = {
+	id: number;
+	available: boolean;
+	categoryId: number;
+	count: number;
+	measure: string;
+	currencyId: string;
+	price: number;
+	name: string;
+	vendor: string;
+	shortDescription: string;
+	description: string;
+	url: string;
+	abv: number;
+	ibu: number;
+	tap: number;
+};
+
 const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
-	const categories: Record<string, string | number>[] = [
+	const categories = [
 		{ id: 101, name: 'Пиво' },
 		{ id: 102, name: 'Сидр' },
 	];
 
 	const beersCollection = await getCollection('beers');
 	const beers: Record<string, any>[] = beersCollection.map((item) => item.data);
-	console.log(beers?.length);
 	const tapsCollection = await getCollection('taps');
 	const taps: Record<string, any>[] = tapsCollection.map((item) => item.data);
-	//console.log(taps[0]);
-
-	const { updatedAt } = taps[0];
+	const updatedAt = taps[0]?.updatedAt || new Date().toISOString();
 
 	const findTap = (beer_slug: string) => taps.find((tap) => tap.beer_slug === beer_slug);
 
-	const isCider = (beer_style: string, beer_description: string): boolean => {
-		return (
-			beer_style.toLowerCase().includes('cider') ||
-			beer_description.toLowerCase().includes('cider') ||
-			beer_description.toLowerCase().includes('сидр')
-		);
+	const isCider = (beer_style?: string, beer_description?: string): boolean => {
+		const style = (beer_style || '').toLowerCase();
+		const description = (beer_description || '').toLowerCase();
+		return style.includes('cider') || description.includes('cider') || description.includes('сидр');
 	};
 
-	const offers: Record<string, string | number | boolean>[] = [];
+	const offers: Offer[] = [];
 	for (const beer of beers) {
-		const breweryCollection = await getEntry(beer.brewery.collection, beer.brewery.id);
+		const breweryRef = beer.brewery;
+		const breweryId = typeof breweryRef === 'string' ? breweryRef : breweryRef?.id;
+		const breweryCollectionName =
+			typeof breweryRef === 'string' ? 'breweries' : breweryRef?.collection || 'breweries';
+		if (!breweryId) continue;
+		const breweryCollection = await getEntry(breweryCollectionName, breweryId);
+		if (!breweryCollection) continue;
 		const brewery: Record<string, any> = breweryCollection.data;
 		const tap = findTap(beer.beer_slug);
 		offers.push({
@@ -42,12 +61,12 @@ const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
 			count: 500,
 			measure: 'mlit',
 			currencyId: 'RUB',
-			price: !!tap?.price ? Math.round(tap.price / 2) : 1,
-			name: `${!!tap?.brewery && brewery.brewery_name?.length > 20 ? tap.brewery : brewery.brewery_name} - ${!!tap?.beer && beer.beer_name.length > 30 ? tap.beer : beer.beer_name}`,
+			price: tap?.price ? Math.round(tap.price / 2) : 1,
+			name: `${tap?.brewery && brewery.brewery_name?.length > 20 ? tap.brewery : brewery.brewery_name} - ${tap?.beer && beer.beer_name.length > 30 ? tap.beer : beer.beer_name}`,
 			vendor: brewery.brewery_name.trim(),
 			shortDescription: `${beer.beer_style}${beer.beer_abv > 0 ? ', ABV: ' + beer.beer_abv : ''}${beer.beer_ibu > 0 ? ', IBU: ' + beer.beer_ibu : ''}, Чекинов в Untappd: ${beer.checkin_count}`,
-			description: beer.beer_description,
-			url: !!beer.beer_slug ? `${site}beers/${beer.beer_slug}/` : ``,
+			description: beer.beer_description || '',
+			url: beer.beer_slug ? `${site}beers/${beer.beer_slug}/` : '',
 			abv: beer.beer_abv,
 			ibu: beer.beer_ibu,
 			tap: tap ? tap.tap : 1000,
@@ -61,7 +80,6 @@ const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
 		.sort((a, b) => b.price - a.price)
 		.map((obj) => obj.id)
 		.slice(0, 10);
-	//console.log('popular:', popular);
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
 	<yml_catalog date="${updatedAt}">
@@ -109,10 +127,9 @@ const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
   </shop>
   </yml_catalog>`;
 };
-//
 
-export const GET: APIRoute = async ({ site }: { site?: string }) => {
-	const xml = await getYMLFeed(site);
+export const GET: APIRoute = async ({ site }) => {
+	const xml = await getYMLFeed(site?.href || pkg.homepage);
 	return new Response(xml, {
 		headers: {
 			'Content-Type': 'application/xml',

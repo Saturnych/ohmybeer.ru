@@ -1,7 +1,7 @@
 import { isBrowser } from '$/lib/client';
 
 // GET COOKIE
-export const getCookie = (name: string): string => {
+export const getCookie = (name: string): string | null => {
 	if (isBrowser) {
 		// browser environment
 		let cookieName: string = name + '=';
@@ -50,14 +50,11 @@ export const deleteCookie = (name: string, path: string = '/'): void => {
 };
 
 export const parseCookieHeader = (header: string): Record<string, string> => {
-	const cookies = {};
-	if (!!!header) return cookies;
-	const arr = header.split(',').map((ck) => {
-		const cookie = ck.trim().split(';')[0].split('=');
-		cookies[cookie[0]] = cookie[1];
-		return {
-			[cookie[0]]: cookie[1],
-		};
+	const cookies: Record<string, string> = {};
+	if (!header) return cookies;
+	header.split(',').forEach((ck) => {
+		const [name, ...rest] = ck.trim().split(';')[0].split('=');
+		if (name) cookies[name] = rest.join('=');
 	});
 	return cookies;
 };
