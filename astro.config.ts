@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import mkcert from 'vite-plugin-mkcert';
 import pkg from './src/lib/pkg';
 
 // https://astro.build/config
@@ -21,5 +22,8 @@ export default defineConfig({
 		sitemap({
 			filter: (page) => page !== 'https://ohmybeer.ru/untappd/',
 		}),
-	],
+  ],
+  vite: {
+    plugins: [mkcert()],
+  },
 });
