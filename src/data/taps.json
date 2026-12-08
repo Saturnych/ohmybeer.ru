@@ -9,7 +9,7 @@
     "style": "Lager",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Augustine (Августин)",
     "brewery_slug": "augustine-avgustin",
     "brewery_type": "Micro Brewery",
@@ -33,7 +33,7 @@
     "style": "IPL",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Stamm Brewing",
     "brewery_slug": "stamm-brewing",
     "brewery_type": "Micro Brewery",
@@ -49,30 +49,6 @@
   },
   {
     "id": 2,
-    "tap": 3,
-    "raw": "Петр Петрович - Based On: Pale Lager (Lager), РОЗЛИВ, Россия",
-    "name": "Петр Петрович - Based On: Pale Lager (Lager), РОЗЛИВ, Россия",
-    "brewery": "Петр Петрович",
-    "beer": "Based On: Pale Lager",
-    "style": "Lager",
-    "format": "РОЗЛИВ",
-    "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
-    "brewery_name": "Пётр Петрович (Petr Petrovich)",
-    "brewery_slug": "pyotr-petrovich-petr-petrovich",
-    "brewery_type": "Brew Pub",
-    "beer_name": "Based On: Pale Lager | Светлый Лагер",
-    "beer_label": "https://assets.untappd.com/site/beer_logos/beer-666424_847da_sm.jpeg",
-    "beer_slug": "piotr-petrovich-petr-petrovich-based-on-pale-lager-svetlyi-lager",
-    "beer_abv": 4.5,
-    "beer_ibu": 25,
-    "beer_style": "Lager - Pale",
-    "term": "Петр Петрович Based On: Pale Lager",
-    "hash": "d09fd0b5d182d18020d09fd0b5d182d180d0bed0b2d0b8d187204261736564204f6e3a2050616c65204c61676572",
-    "price": 760
-  },
-  {
-    "id": 3,
     "tap": 4,
     "raw": "Horror Brewing - Great Idea, Mr. Monish! (Session IPA),  РОЗЛИВ ,Россия",
     "name": "Horror Brewing - Great Idea, Mr. Monish! (Session IPA),  РОЗЛИВ ,Россия",
@@ -80,7 +56,7 @@
     "beer": "Great Idea",
     "format": "Mr. Monish! (Session IPA)",
     "country": "РОЗЛИВ",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Horror Brewing",
     "brewery_slug": "horror-brewing",
     "brewery_type": "Contract Brewery",
@@ -95,7 +71,7 @@
     "price": 820
   },
   {
-    "id": 4,
+    "id": 3,
     "tap": 5,
     "raw": "Stamm - StraBenbahn (Weisse), РОЗЛИВ, Россия",
     "name": "Stamm - StraBenbahn (Weisse), РОЗЛИВ, Россия",
@@ -104,7 +80,7 @@
     "style": "Weisse",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Stamm Brewing",
     "brewery_slug": "stamm-brewing",
     "brewery_type": "Micro Brewery",
@@ -119,7 +95,7 @@
     "price": 760
   },
   {
-    "id": 5,
+    "id": 4,
     "tap": 6,
     "raw": "Ganza - MILK MANIAC Ананас (milkshake), РОЗЛИВ, Россия",
     "name": "Ganza - MILK MANIAC Ананас (milkshake), РОЗЛИВ, Россия",
@@ -128,7 +104,7 @@
     "style": "milkshake",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "ГАНЗА Пивоварня",
     "brewery_slug": "ganza-brewery",
     "brewery_type": "Micro Brewery",
@@ -143,7 +119,7 @@
     "price": 820
   },
   {
-    "id": 6,
+    "id": 5,
     "tap": 7,
     "raw": "Одна тонна - Мейнстрит: Strata + Krush Cryo, РОЗЛИВ, Россия",
     "name": "Одна тонна - Мейнстрит: Strata + Krush Cryo, РОЗЛИВ, Россия",
@@ -151,7 +127,7 @@
     "beer": "Мейнстрит: Strata + Krush Cryo",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Пивоварня Одна тонна / Odna Tonna Brewery",
     "brewery_slug": "pivovarnya-odna-tonna-odna-tonna-brewery",
     "brewery_type": "Micro Brewery",
@@ -166,7 +142,7 @@
     "price": 820
   },
   {
-    "id": 7,
+    "id": 6,
     "tap": 8,
     "raw": "Zagovor  - ASMR Beer Opening, РОЗЛИВ, Россия",
     "name": "Zagovor  - ASMR Beer Opening, РОЗЛИВ, Россия",
@@ -174,7 +150,7 @@
     "beer": "ASMR Beer Opening",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Zagovor Brewery",
     "brewery_slug": "zagovor-brewery",
     "brewery_type": "Micro Brewery",
@@ -189,7 +165,7 @@
     "price": 920
   },
   {
-    "id": 8,
+    "id": 7,
     "tap": 9,
     "raw": "4brewers - Ceska Desitka, РОЗЛИВ, Россия",
     "name": "4brewers - Ceska Desitka, РОЗЛИВ, Россия",
@@ -197,7 +173,7 @@
     "beer": "Ceska Desitka",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "4BREWERS",
     "brewery_slug": "4brewers-ru",
     "brewery_type": "Micro Brewery",
@@ -212,16 +188,16 @@
     "price": 760
   },
   {
-    "id": 9,
+    "id": 8,
     "tap": 10,
-    "raw": "Velka Morava  \"Золотой ярлык 120 дней выдержки\"  (Lager), РОЗЛИВ, Россия",
-    "name": "Velka Morava   - Золотой ярлык 120 дней выдержки  (Lager), РОЗЛИВ, Россия",
+    "raw": "Velka Morava  - Золотой ярлык 120 дней выдержки  (Lager), РОЗЛИВ, Россия",
+    "name": "Velka Morava  - Золотой ярлык 120 дней выдержки  (Lager), РОЗЛИВ, Россия",
     "brewery": "Velka Morava",
     "beer": "Золотой ярлык 120 дней выдержки",
     "style": "Lager",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Velka Morava",
     "brewery_slug": "velka-morava",
     "brewery_type": "Micro Brewery",
@@ -236,7 +212,7 @@
     "price": 840
   },
   {
-    "id": 10,
+    "id": 9,
     "tap": 11,
     "raw": "Ostrovica - B-Day Lager (Lager), РОЗЛИВ, Россия",
     "name": "Ostrovica - B-Day Lager (Lager), РОЗЛИВ, Россия",
@@ -245,7 +221,7 @@
     "style": "Lager",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "OSTROVICA",
     "brewery_slug": "ostrovica",
     "brewery_type": "Micro Brewery",
@@ -260,7 +236,7 @@
     "price": 780
   },
   {
-    "id": 11,
+    "id": 10,
     "tap": 12,
     "raw": "Black Cat & Let Me Brew - Головы Кошек. Черная (Fruited Wheat Beer), РОЗЛИВ, Россия",
     "name": "Black Cat & Let Me Brew - Головы Кошек. Черная (Fruited Wheat Beer), РОЗЛИВ, Россия",
@@ -269,7 +245,7 @@
     "style": "Fruited Wheat Beer",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "LET ME BREW",
     "brewery_slug": "let-me-brew",
     "brewery_type": "Micro Brewery",
@@ -284,7 +260,7 @@
     "price": 980
   },
   {
-    "id": 12,
+    "id": 11,
     "tap": 13,
     "raw": "Velka Morava - Nunki (Imperial Stout), РОЗЛИВ, Россия",
     "name": "Velka Morava - Nunki (Imperial Stout), РОЗЛИВ, Россия",
@@ -293,7 +269,7 @@
     "style": "Imperial Stout",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Velka Morava",
     "brewery_slug": "velka-morava",
     "brewery_type": "Micro Brewery",
@@ -308,7 +284,7 @@
     "price": 980
   },
   {
-    "id": 13,
+    "id": 12,
     "tap": 14,
     "raw": "Vostok Brouwerij - Savior (Сухой Сидр), РОЗЛИВ, Россия",
     "name": "Vostok Brouwerij - Savior (Сухой Сидр), РОЗЛИВ, Россия",
@@ -317,7 +293,7 @@
     "style": "Сухой Сидр",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Vøstok Brouwerij & Cidery",
     "brewery_slug": "vostok-brouwerij-cidery",
     "brewery_type": "Cidery",
@@ -332,7 +308,7 @@
     "price": 900
   },
   {
-    "id": 14,
+    "id": 13,
     "tap": 15,
     "raw": "Jungle - Fresh Swing (Session White IPA), РОЗЛИВ, Россия",
     "name": "Jungle - Fresh Swing (Session White IPA), РОЗЛИВ, Россия",
@@ -341,7 +317,7 @@
     "style": "Session White IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Jungle Brewery",
     "brewery_slug": "jungle-brewery",
     "brewery_type": "Micro Brewery",
@@ -356,7 +332,7 @@
     "price": 1000
   },
   {
-    "id": 15,
+    "id": 14,
     "tap": 16,
     "raw": "Stamm - Lucky Escape  (Australian IPA), РОЗЛИВ, Россия",
     "name": "Stamm - Lucky Escape  (Australian IPA), РОЗЛИВ, Россия",
@@ -365,7 +341,7 @@
     "style": "Australian IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Stamm Brewing",
     "brewery_slug": "stamm-brewing",
     "brewery_type": "Micro Brewery",
@@ -380,7 +356,7 @@
     "price": 900
   },
   {
-    "id": 16,
+    "id": 15,
     "tap": 17,
     "raw": "Stamm - 48 (Best Bitter), РОЗЛИВ, Россия",
     "name": "Stamm - 48 (Best Bitter), РОЗЛИВ, Россия",
@@ -389,7 +365,7 @@
     "style": "Best Bitter",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Stamm Brewing",
     "brewery_slug": "stamm-brewing",
     "brewery_type": "Micro Brewery",
@@ -404,7 +380,7 @@
     "price": 800
   },
   {
-    "id": 17,
+    "id": 16,
     "tap": 18,
     "raw": "Black Cat \"70\"  (IPA), РОЗЛИВ, Россия",
     "name": "Black Cat  - 70  (IPA), РОЗЛИВ, Россия",
@@ -413,7 +389,7 @@
     "style": "IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Black Cat Brewery",
     "brewery_slug": "black-cat-brewery",
     "brewery_type": "Micro Brewery",
@@ -428,7 +404,7 @@
     "price": 840
   },
   {
-    "id": 18,
+    "id": 17,
     "tap": 19,
     "raw": "Augustine - Карт-Бланш (Blanche), РОЗЛИВ, Россия",
     "name": "Augustine - Карт-Бланш (Blanche), РОЗЛИВ, Россия",
@@ -437,7 +413,7 @@
     "style": "Blanche",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Augustine (Августин)",
     "brewery_slug": "augustine-avgustin",
     "brewery_type": "Micro Brewery",
@@ -452,7 +428,7 @@
     "price": 740
   },
   {
-    "id": 19,
+    "id": 18,
     "tap": 20,
     "raw": "Plan B - Ковбой Мальборо (AIPA), РОЗЛИВ, Россия",
     "name": "Plan B - Ковбой Мальборо (AIPA), РОЗЛИВ, Россия",
@@ -461,7 +437,7 @@
     "style": "AIPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Plan B Brewery",
     "brewery_slug": "plan-b-brewery",
     "brewery_type": "Micro Brewery",
@@ -476,7 +452,7 @@
     "price": 780
   },
   {
-    "id": 20,
+    "id": 19,
     "tap": 21,
     "raw": "Ganza - Идиллия (Fruit Beer), РОЗЛИВ, Россия",
     "name": "Ganza - Идиллия (Fruit Beer), РОЗЛИВ, Россия",
@@ -485,7 +461,7 @@
     "style": "Fruit Beer",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "ГАНЗА Пивоварня",
     "brewery_slug": "ganza-brewery",
     "brewery_type": "Micro Brewery",
@@ -500,7 +476,7 @@
     "price": 900
   },
   {
-    "id": 21,
+    "id": 20,
     "tap": 22,
     "raw": "White Stone  - Happy New England 27' (NEIPA), РОЗЛИВ, Россия",
     "name": "White Stone  - Happy New England 27' (NEIPA), РОЗЛИВ, Россия",
@@ -509,7 +485,7 @@
     "style": "NEIPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "White Stone",
     "brewery_slug": "white-stone",
     "brewery_type": "Micro Brewery",
@@ -524,7 +500,7 @@
     "price": 1000
   },
   {
-    "id": 22,
+    "id": 21,
     "tap": 23,
     "raw": "Saliwa - Синяя Королева (WC IPA), РОЗЛИВ, Россия",
     "name": "Saliwa - Синяя Королева (WC IPA), РОЗЛИВ, Россия",
@@ -533,7 +509,7 @@
     "style": "WC IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "SALIWA",
     "brewery_slug": "saliwa-brew",
     "brewery_type": "Nano Brewery",
@@ -548,7 +524,7 @@
     "price": 980
   },
   {
-    "id": 23,
+    "id": 22,
     "tap": 24,
     "raw": "Plan B - Tropical Painkiller (DIPA), РОЗЛИВ, Россия",
     "name": "Plan B - Tropical Painkiller (DIPA), РОЗЛИВ, Россия",
@@ -557,7 +533,7 @@
     "style": "DIPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Plan B Brewery",
     "brewery_slug": "plan-b-brewery",
     "brewery_type": "Micro Brewery",
@@ -572,7 +548,7 @@
     "price": 980
   },
   {
-    "id": 24,
+    "id": 23,
     "tap": 25,
     "raw": "Ganza - OUT OF OFFICE (IPA), РОЗЛИВ, Россия",
     "name": "Ganza - OUT OF OFFICE (IPA), РОЗЛИВ, Россия",
@@ -581,7 +557,7 @@
     "style": "IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "ГАНЗА Пивоварня",
     "brewery_slug": "ganza-brewery",
     "brewery_type": "Micro Brewery",
@@ -596,7 +572,7 @@
     "price": 940
   },
   {
-    "id": 25,
+    "id": 24,
     "tap": 31,
     "raw": "Red Rocket - Dry Nitro Stout (Stout), РОЗЛИВ, Россия",
     "name": "Red Rocket - Dry Nitro Stout (Stout), РОЗЛИВ, Россия",
@@ -605,7 +581,7 @@
     "style": "Stout",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Red Rocket Brewery",
     "brewery_slug": "red-rocket-brewery",
     "brewery_type": "Micro Brewery",
@@ -620,7 +596,7 @@
     "price": 720
   },
   {
-    "id": 26,
+    "id": 25,
     "tap": 32,
     "raw": "Red Rocket - Morning Routine (Breakfast Nitro Stout), РОЗЛИВ, Россия",
     "name": "Red Rocket - Morning Routine (Breakfast Nitro Stout), РОЗЛИВ, Россия",
@@ -629,7 +605,7 @@
     "style": "Breakfast Nitro Stout",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Red Rocket Brewery",
     "brewery_slug": "red-rocket-brewery",
     "brewery_type": "Micro Brewery",
@@ -644,14 +620,14 @@
     "price": 840
   },
   {
-    "id": 27,
+    "id": 26,
     "tap": 33,
     "raw": "Black Sheep Irish Pub Lager, РОЗЛИВ, Россия",
     "name": "Black Sheep Irish Pub Lager, РОЗЛИВ, Россия",
     "beer": "Black Sheep Irish Pub Lager",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-05T19:52",
+    "updatedAt": "2026-12-07T18:24",
     "brewery_name": "Объединённые Пивоварни - Холдинг",
     "brewery_slug": "obedinyonnye-pivovarni-holding",
     "brewery_type": "Macro Brewery",
