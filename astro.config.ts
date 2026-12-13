@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import mkcert from 'vite-plugin-mkcert';
+//import mkcert from 'vite-plugin-mkcert';
 import pkg from './src/lib/pkg';
 
 // https://astro.build/config
@@ -24,6 +24,6 @@ export default defineConfig({
 		}),
   ],
   vite: {
-    plugins: [mkcert()],
+    //plugins: [mkcert()],
   },
 });
