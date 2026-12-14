@@ -1,0 +1,62 @@
+name: Sync taps
+
+on:
+  workflow_call:
+    outputs:
+      sha:
+        description: Commit that contains the refreshed tap list.
+        value: ${{ jobs.sync.outputs.sha }}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.1'
+          cache: 'yarn'
+
+      - name: Refresh tap list
+        env:
+          PUBLIC_UNTAPPD_API_URL: ${{ vars.PUBLIC_UNTAPPD_API_URL }}
+          PUBLIC_UNTAPPD_CLIENT_ID: ${{ vars.PUBLIC_UNTAPPD_CLIENT_ID }}
+          PRIVATE_UNTAPPD_CLIENT_ID: ${{ secrets.PRIVATE_UNTAPPD_CLIENT_ID }}
+          PRIVATE_UNTAPPD_CLIENT_SECRET: ${{ secrets.PRIVATE_UNTAPPD_CLIENT_SECRET }}
+          PRIVATE_UNTAPPD_ACCESS_TOKEN: ${{ secrets.PRIVATE_UNTAPPD_ACCESS_TOKEN }}
+          PRIVATE_PRICE_URL: ${{ secrets.PRIVATE_PRICE_URL }}
+        run: |
+          yarn
+          if [ -z "$PRIVATE_PRICE_URL" ]; then
+            echo "PRIVATE_PRICE_URL is required for the tap refresh"
+            exit 1
+          fi
+          yarn sync
+
+      - name: Commit tap data
+        id: commit
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "Tap sync only commits on master (current ref: $GITHUB_REF)"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # checkout leaves a detached HEAD. Put the tap commit on master
+          # so the push updates the branch without a second workflow run.
+          git switch -C master
+          git add src/data
+          if git diff --cached --quiet; then
+            echo "Tap data unchanged"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update tap list"
+            git push origin master
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
