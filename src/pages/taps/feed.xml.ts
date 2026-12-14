@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
+import { tapsByBeerSlug } from '$/lib/taps';
 import { encodeHTMLEntities } from '$/lib/utils';
 import pkg from '$/lib/pkg';
 
@@ -29,11 +30,8 @@ const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
 
 	const beersCollection = await getCollection('beers');
 	const beers: Record<string, any>[] = beersCollection.map((item) => item.data);
-	const tapsCollection = await getCollection('taps');
-	const taps: Record<string, any>[] = tapsCollection.map((item) => item.data);
-	const updatedAt = taps[0]?.updatedAt || new Date().toISOString();
-
-	const findTap = (beer_slug: string) => taps.find((tap) => tap.beer_slug === beer_slug);
+	const taps = await tapsByBeerSlug();
+	const updatedAt = taps.values().next().value?.updatedAt || new Date().toISOString();
 
 	const isCider = (beer_style?: string, beer_description?: string): boolean => {
 		const style = (beer_style || '').toLowerCase();
@@ -51,7 +49,7 @@ const getYMLFeed = async (site: string = pkg.homepage): Promise<string> => {
 		const breweryCollection = await getEntry(breweryCollectionName, breweryId);
 		if (!breweryCollection) continue;
 		const brewery: Record<string, any> = breweryCollection.data;
-		const tap = findTap(beer.beer_slug);
+		const tap = taps.get(beer.beer_slug);
 		offers.push({
 			id: beer.bid,
 			available: !!tap,

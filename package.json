@@ -23,6 +23,7 @@
 		"dev": "astro dev --host --mode development --port 3333",
 		"dev:local": "astro dev --mode development --port 3333",
 		"build": "astro build",
+		"sync": "node --experimental-strip-types scripts/sync-taps.ts",
 		"build:local": "prettier . --write && astro build",
 		"preview": "astro preview --host --mode development --port 3333",
 		"astro": "astro",

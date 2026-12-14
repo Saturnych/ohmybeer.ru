@@ -1,7 +1,8 @@
-import { getTableData, type TableData } from '$/lib/cheerio';
-import { axiosRequest } from '$/lib/utils';
+import { getTableData, type TableData } from './cheerio.ts';
+import { runtimeEnvValue } from './runtime-env.ts';
+import { axiosRequest } from './utils.ts';
 
-const { PRIVATE_PRICE_URL } = import.meta.env;
+const PRIVATE_PRICE_URL = runtimeEnvValue(import.meta.env?.PRIVATE_PRICE_URL, 'PRIVATE_PRICE_URL');
 
 export const getPriceTableData = async (): Promise<TableData> => {
 	let res: TableData = {
@@ -16,7 +17,8 @@ export const getPriceTableData = async (): Promise<TableData> => {
 			res = getTableData(remote);
 		}
 	} catch (err) {
-		console.error(err);
+		const message = err instanceof Error ? err.message : 'price fetch failed';
+		console.error(`Price page request failed: ${message}`);
 	}
 	return res;
 };

@@ -1,12 +1,12 @@
 import micromatch from 'micromatch';
-import { untappdApiCall } from '$/lib/untappd';
+import { untappdApiCall } from './untappd.ts';
 import {
 	fileExists,
 	hashWithTextEncoder,
 	parseJson,
 	readFileSync,
 	saveJsonFile,
-} from '$/lib/utils';
+} from './utils.ts';
 
 export const searchBeer = async (searchstring: string): Promise<Record<string, any>> => {
 	const qstring: string = encodeURI(`q=${searchstring}`);

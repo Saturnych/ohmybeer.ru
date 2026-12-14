@@ -1,7 +1,9 @@
 // cheerio
 import * as cheerio from 'cheerio';
 
-const { DEV } = import.meta.env;
+const DEV =
+	import.meta.env?.DEV === true ||
+	(typeof process !== 'undefined' && process.env.NODE_ENV === 'development');
 
 export type TapRow = {
 	id: number;
