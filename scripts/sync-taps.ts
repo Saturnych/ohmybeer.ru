@@ -1,13 +1,53 @@
-import { chdir } from 'node:process';
+import { config } from 'dotenv';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { chdir } from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { getPriceTableData } from '../src/lib/price.ts';
-import { applyExcelPrices } from '../src/lib/price-match.ts';
-import { searchTaps } from '../src/lib/search.ts';
-import { saveJsonFile } from '../src/lib/utils.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 chdir(root);
+
+// Shell and CI variables stay. .env.local fills the gaps, then .env.
+const envFiles = ['.env.local', '.env'];
+for (const file of envFiles) {
+	const path = resolve(root, file);
+	if (!existsSync(path)) {
+		console.log(`${file}: not found`);
+		continue;
+	}
+	const result = config({ path, quiet: true });
+	if (result.error) {
+		console.error(`${file}: ${result.error.message}`);
+		process.exit(1);
+	}
+	console.log(`${file}: loaded`);
+}
+
+const syncEnvKeys = [
+	'PRIVATE_PRICE_URL',
+	'PRIVATE_PRICE_TITLE',
+	'PUBLIC_APP_NAME',
+	'PUBLIC_APP_DOMAIN',
+	'PUBLIC_APP_URL',
+	'PUBLIC_UNTAPPD_API_URL',
+	'PUBLIC_UNTAPPD_OAUTH_URL',
+	'PUBLIC_UNTAPPD_REDIRECT_URL',
+	'PUBLIC_UNTAPPD_CLIENT_ID',
+	'PRIVATE_UNTAPPD_AUTH_URL',
+	'PRIVATE_UNTAPPD_CLIENT_ID',
+	'PRIVATE_UNTAPPD_CLIENT_SECRET',
+	'PRIVATE_UNTAPPD_ACCESS_TOKEN',
+];
+console.log('Sync environment:');
+for (const key of syncEnvKeys) {
+	const value = process.env[key];
+	console.log(`- ${key}: ${value && value.trim().length > 0 ? 'set' : 'empty'}`);
+}
+
+const { getPriceTableData } = await import('../src/lib/price.ts');
+const { applyExcelPrices } = await import('../src/lib/price-match.ts');
+const { searchTaps } = await import('../src/lib/search.ts');
+const { saveJsonFile } = await import('../src/lib/utils.ts');
 
 const priceUrl = process.env.PRIVATE_PRICE_URL || '';
 const { taps: fetched } = await getPriceTableData();
