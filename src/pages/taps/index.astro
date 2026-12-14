@@ -1,72 +1,13 @@
 ---
-import micromatch from 'micromatch';
 import { getCollection } from 'astro:content';
-import { getPriceTableData } from '$/lib/price';
-import { searchTaps } from '$/lib/search';
-import {
-	type ExcelRecords,
-	dateToIntlFormat,
-	hashWithTextEncoder,
-	isNumeric,
-	parseExcelFiles,
-	saveJsonFile,
-} from '$/lib/utils';
+import { dateToIntlFormat } from '$/lib/utils';
 import siteData from '$/data/site.json';
 import Layout from '$/layouts/Layout.astro';
 
-const { DEV } = import.meta.env;
-
-let { taps, updatedAt }: { taps: any[]; updatedAt: string } = await getPriceTableData();
-if (!taps?.length) {
-	const tapsCollection: Record<string, any>[] = await getCollection('taps');
-	if (tapsCollection?.length > 0) {
-		taps = tapsCollection.map((item) => {
-			const { id, data } = item;
-			return {
-				...data,
-				id,
-			};
-		});
-	}
-}
-
-const { taps: enrichedTaps } = await searchTaps(taps || []);
-taps = enrichedTaps?.length > 0 ? enrichedTaps : taps;
-if (taps.length > 0) {
-	saveJsonFile(taps, './src/data/search.json');
-	const filenames: string[] = ['./src/data/rozliv.xlsx', './src/data/rozliv.xls'];
-	const workbook: ExcelRecords = parseExcelFiles(filenames);
-	const pricelist = workbook?.length > 0 ? workbook[0].data || [] : [];
-	taps = taps
-		.map((tap) => {
-			let { beer, brewery, hash, name, raw } = tap;
-			if (!hash) hash = hashWithTextEncoder(`${brewery ? brewery + ' ' : ''}${beer}`);
-			let price: number = 0;
-			if (pricelist?.length > 0) {
-				const row: any[] | undefined = pricelist.find(
-					(item) =>
-						typeof item?.[0] === 'string' &&
-						(micromatch.isMatch(item[0].trim().toLowerCase(), raw.trim().toLowerCase()) ||
-							micromatch.isMatch(
-								item[0].replace(/ {2,}/g, ' ').trim().toLowerCase(),
-								name.replace(/ {2,}/g, ' ').trim().toLowerCase(),
-							)),
-				);
-				if (DEV) console.log(row);
-				const last: number = (row?.length || 0) - 1;
-				price = last > 0 && isNumeric(String(row[last])) ? Number(row[last]) : 0;
-			}
-			return { ...tap, hash, price };
-		})
-		.sort((a, b) => Number(a.tap) - Number(b.tap));
-	saveJsonFile(taps, './src/data/taps.json');
-}
-
-updatedAt = taps.length > 0 ? dateToIntlFormat(taps[0].updatedAt) : '';
-if (DEV) {
-	console.log('updatedAt:', updatedAt);
-	console.log('taps.length:', taps.length);
-}
+const taps = (await getCollection('taps'))
+	.map((item) => item.data)
+	.sort((a, b) => Number(a.tap) - Number(b.tap));
+const updatedAt = taps.length > 0 ? dateToIntlFormat(taps[0].updatedAt) : '';
 
 const header = `На кранах`;
 const title = `${header} || ${siteData.name}`;

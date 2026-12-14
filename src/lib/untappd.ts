@@ -1,19 +1,18 @@
-const {
-	PUBLIC_UNTAPPD_REDIRECT_URL = 'http://localhost:3300',
-	PUBLIC_UNTAPPD_API_URL = 'https://api.untappd.com/v4',
-	PUBLIC_UNTAPPD_OAUTH_URL = 'https://untappd.com/oauth/authenticate',
-	PRIVATE_UNTAPPD_AUTH_URL = 'https://untappd.com/oauth/authorize',
-	PUBLIC_UNTAPPD_CLIENT_ID,
-	PRIVATE_UNTAPPD_CLIENT_ID,
-	PRIVATE_UNTAPPD_CLIENT_SECRET,
-	PRIVATE_UNTAPPD_ACCESS_TOKEN,
-} = import.meta.env;
+import { runtimeEnvValue } from './runtime-env.ts';
 
-// https://api.untappd.com/v4/method_name?client_id=CLIENTID&client_secret=CLIENTSECRET
-// https://api.untappd.com/v4/method_name?access_token=ACESSTOKENHERE
-// https://api.untappd.com/v4/search/beer?q=Pliny
-// https://untappd.com/oauth/authenticate/?client_id=CLIENTID&response_type=code&redirect_url=http://localhost:3300
-// https://untappd.com/oauth/authorize/?client_id=CLIENTID&client_secret=CLIENTSECRET&response_type=code&redirect_url=http://localhost:3300&code=CODE
+const PUBLIC_UNTAPPD_REDIRECT_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_REDIRECT_URL, 'PUBLIC_UNTAPPD_REDIRECT_URL', 'http://localhost:3300');
+const PUBLIC_UNTAPPD_API_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_API_URL, 'PUBLIC_UNTAPPD_API_URL');
+const PUBLIC_UNTAPPD_OAUTH_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_OAUTH_URL, 'PUBLIC_UNTAPPD_OAUTH_URL');
+const PRIVATE_UNTAPPD_AUTH_URL = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_AUTH_URL, 'PRIVATE_UNTAPPD_AUTH_URL');
+const PUBLIC_UNTAPPD_CLIENT_ID = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_CLIENT_ID, 'PUBLIC_UNTAPPD_CLIENT_ID');
+const PRIVATE_UNTAPPD_CLIENT_ID = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_CLIENT_ID, 'PRIVATE_UNTAPPD_CLIENT_ID');
+const PRIVATE_UNTAPPD_CLIENT_SECRET = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_CLIENT_SECRET, 'PRIVATE_UNTAPPD_CLIENT_SECRET');
+const PRIVATE_UNTAPPD_ACCESS_TOKEN = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_ACCESS_TOKEN, 'PRIVATE_UNTAPPD_ACCESS_TOKEN');
+
+
+// Untappd search: {PUBLIC_UNTAPPD_API_URL}/search/beer?q=...&access_token=...
+// OAuth: {PUBLIC_UNTAPPD_OAUTH_URL}/?client_id=...&response_type=code&redirect_url=...
+// Token exchange: {PRIVATE_UNTAPPD_AUTH_URL}/?client_id=...&code=...
 
 export const untappdOauthUri = (): string => {
 	return `${PUBLIC_UNTAPPD_OAUTH_URL}/?client_id=${PUBLIC_UNTAPPD_CLIENT_ID}&response_type=code&redirect_url=${PUBLIC_UNTAPPD_REDIRECT_URL}`;
