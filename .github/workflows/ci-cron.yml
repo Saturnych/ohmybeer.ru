@@ -2,9 +2,8 @@ name: Cron GH Pages workflow
 
 on:
   schedule:
-    #- cron: '0 * * * *'
-    - cron: '0 */2 * * *'
-    #- cron: '*/20 * * * *'
+    # UTC. GitHub can delay schedules under load; keep the interval explicit.
+    - cron: '0 */3 * * *'
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
