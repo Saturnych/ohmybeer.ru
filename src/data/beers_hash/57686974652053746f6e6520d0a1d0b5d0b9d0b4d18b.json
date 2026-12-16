@@ -1,0 +1,21 @@
+{
+  "bid": 7667789,
+  "beer_name": "Сейды",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7667789_284ff_sm.jpeg",
+  "beer_abv": 6.4,
+  "beer_slug": "white-stone-seidy",
+  "beer_ibu": 34,
+  "beer_description": "New England IPA\r\nABV: 6.4%\r\nPlato: 16%\r\nIBU: 34\r\nHops: Azacca, Superdelic, Strata Cryo\r\n\r\nКарельские сейды — громадные камни на каменных ножках. Стоят сотни лет, а наука до сих пор спорит, кто их поставил: древние саамы, ледник или просто чей-то дедушка с чувством юмора. Наука пусть разбирается дальше, наша задача — сварить пиво. Встречайте NE IPA «Сейды» — в честь 10-летнего юбилея карельской пивоварни Snowcap!",
+  "created_at": "Mon, 09 Nov 2026 06:36:01 +0000",
+  "beer_style": "IPA - New England / Hazy",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 23,
+  "id": "white-stone-seidy",
+  "brewery": "white-stone",
+  "term": "White Stone Сейды",
+  "parsed_term": "White Stone Сейды",
+  "hash": "57686974652053746f6e6520d0a1d0b5d0b9d0b4d18b"
+}
