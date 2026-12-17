@@ -1,0 +1,182 @@
+# AGENTS.md — Oh, My Beer!
+
+Инструкции для ИИ-агентов, работающих с репозиторием. Читать перед изменениями кода, CI или данных кранов.
+
+## Что это
+
+Статический сайт крафтового бара **Oh, My Beer!** (Москва): меню кранов, карточки пива и пивоварен, контакты, YML-фид.
+
+- Прод: GitHub Pages (домен в `CNAME` / `PUBLIC_APP_DOMAIN`)
+- Рендер: только на стороне GitHub Actions (`yarn build` → `dist/`)
+- Стек: Astro 7 (static), TypeScript, Yarn 1, Node `>=24.22.1`
+- Пакетный менеджер: Yarn 1 (`yarn.lock` v1). Не переключать на pnpm/npm без явной просьбы.
+
+## Быстрый старт
+
+```bash
+yarn
+yarn playwright          # браузеры для e2e
+yarn sync                # обновить краны (нужны секреты)
+yarn dev                 # http://localhost:3333
+yarn build               # только рендер из committed JSON
+yarn run check           # tsc --noEmit (не путать с yarn check = integrity)
+yarn test                # Playwright
+```
+
+Локальный Node: строго `>=24.22.1` (`.npmrc` → `engine-strict=true`, `ignore-scripts=true`).
+
+## Архитектура
+
+### Страницы (`src/pages/`)
+
+| URL | Назначение |
+|-----|------------|
+| `/` | Главная (header, location, contacts) |
+| `/taps/` | Список кранов из content collection |
+| `/taps/feed.xml` | YML-каталог для агрегаторов |
+| `/beers/`, `/beers/[slug]/` | Каталог и карточка пива |
+| `/breweries/`, `/breweries/[slug]/` | Пивоварни |
+| `/untappd/` | OAuth-ссылка Untappd (публичные env на билде) |
+| `/beers` → `/taps` | redirect в `astro.config.ts` |
+
+Алиасы импорта: `$/*`, `~/*`, `@/*` → `./src/*` (`tsconfig.json`).  
+Статика: каталог `static/` (= `publicDir`), не `public/`.
+
+### Content collections (`src/content.config.ts`)
+
+- `beers` — JSON в `src/data/beers/`
+- `breweries` — JSON в `src/data/breweries/`
+- `taps` — файл `src/data/taps.json`
+- `search` — файл `src/data/search.json` (пишется sync’ом; страницы его почти не читают)
+
+Схема `taps`/`search` должна сохранять поля вроде `raw`, `name`, `hash`, `term` (optional), иначе Zod их срежет.
+
+### Данные бара
+
+`src/data/site.json` — название, адрес, часы, соцсети, Metrika ID, SEO. Менять осознанно.
+
+Excel прайса: `src/data/rozliv.xlsx` / `rozliv.xls` (коммитятся).
+
+Кэш матчинга Untappd: `src/data/beers_hash/*.json` — sync дописывает новые файлы, не удалять пачкой без причины.
+
+## Sync vs build (важно)
+
+**`yarn build` / Astro pages не ходят в сеть за кранами.** Они только читают уже закоммиченный `src/data/taps.json`.
+
+Обновление кранов — отдельный процесс:
+
+```text
+yarn sync  →  scripts/sync-taps.ts (tsx)
+  1. HTML прайса (PRIVATE_PRICE_URL)
+  2. обогащение Untappd / локальный beers_hash
+  3. запись search.json
+  4. цены из Excel (normalizeLabel Map, не micromatch)
+  5. запись taps.json
+```
+
+Правила выхода sync:
+
+| Ситуация | Код | Файлы |
+|----------|-----|--------|
+| Нет `PRIVATE_PRICE_URL` | 0 | не трогает |
+| URL есть, кранов 0 | 1 | не трогает |
+| Успех | 0 | пишет JSON |
+
+Локально sync читает `.env.local`, затем `.env` (уже заданные в shell/CI **не** перезаписываются). Печатает `set`/`empty` по ключам, **не значения**.
+
+Отображаемая цена на сайте и в фиде: `Math.round(price / 2)` (полпорции). **Не менять** без явной просьбы владельца.
+
+Поиск крана по `beer_slug`: `src/lib/taps.ts` → `tapsByBeerSlug()` (мемоизированная Map). Не сканировать всю коллекцию в цикле на каждой странице.
+
+Node-скрипты, импортирующие `src/lib/*`, должны использовать **относительные пути с `.ts`** (tsx / strip-types). Алиас `$/` в plain Node не работает. Env: `src/lib/runtime-env.ts` (Astro `import.meta.env` + `process.env`).
+
+## Переменные окружения
+
+Шаблон: `.env.example`. Файлы `.env` / `.env.*` в gitignore (кроме example).
+
+| Ключ | Где нужен |
+|------|-----------|
+| `PRIVATE_PRICE_URL` | sync, e2e price test |
+| `PRIVATE_PRICE_TITLE` | e2e |
+| `PUBLIC_UNTAPPD_*` | sync + страница `/untappd` на билде |
+| `PRIVATE_UNTAPPD_*` | sync (API) |
+| `PUBLIC_APP_*` | билд (мета/сайт) |
+
+В Actions секреты не логировать. В коммиты не класть `.env`, токены, URL прайса из секретов.
+
+## GitHub Actions / Pages
+
+Workflows в `.github/workflows/`:
+
+| Файл | Роль |
+|------|------|
+| `ci-master.yml` | push в `master` / manual → sync → deploy |
+| `ci-cron.yml` | cron `0 */3 * * *` (UTC) / manual → sync → deploy |
+| `sync-taps.yml` | reusable: `yarn sync`, коммит `src/data` при diff |
+| `build-deploy.yml` | reusable: offline `yarn build`, upload artifact, deploy Pages |
+| `retry-failed-pages.yml` | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз |
+| `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect` |
+
+Важные нюансы:
+
+1. **Build не получает** `PRIVATE_PRICE_*` и private Untappd — только PUBLIC_* для OAuth-страницы.
+2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`).
+3. GITHUB_TOKEN push **не** триггерит новый master workflow → cron сам деплоит после sync.
+4. Concurrency group `pages`, `cancel-in-progress: false`.
+5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml`, не длинные sleep-ретраи внутри job.
+6. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
+7. Планировщик GitHub **не гарантирует** точные каждые 3 часа — возможны задержки.
+
+Для записи в `master` боту нужно право push (branch protection).
+
+Ветки: прод-деплой с `master`. Есть также `develop`, `static`, `redirect`.
+
+## UI / ассеты
+
+- Шрифты self-hosted: `static/fonts/` + `src/styles/fonts.css` (Playfair Display, Source Sans 3, кириллица). Не возвращать blocking Google Fonts.
+- Логотип: WebP (`logo.webp`, `logo@2x.webp`) + PNG fallback в `Header.astro`.
+- Favicon links в Layout: ico, 32px, apple-touch 180, manifest — не раздувать.
+- Metrika: `webvisor: false` в `Metrika.astro`.
+
+При фронтенд-дизайне с нуля — соблюдать user rules по композиции; на этом сайте сохранять текущий vintage/industrial язык (`global.css`).
+
+## Тесты
+
+- Playwright: `test/e2e/main.test.ts` — проверка внешней price page (нужны env).
+- `yarn run check` перед PR при изменениях TS/Astro.
+- Не коммитить `dist/`, `node_modules/`, `.astro/`.
+
+## Правила для агентов
+
+1. Не возвращать сетевой fetch прайса/Untappd в `yarn build` или в frontmatter страниц.
+2. Не затирать `taps.json` пустым ответом прайса.
+3. Не коммитить секреты; не печатать значения секретов в логи/PR.
+4. Цену `/ 2` не «чинить» как баг.
+5. Excel-матчинг — через `price-match.ts` (нормализованная строка), micromatch оставить для Untappd search.
+6. CI менять осторожно: sync и deploy — разные reusable workflows; retry — отдельный `workflow_run`.
+7. Предпочитать маленькие PR; ветки `cursor/<name>-…` если так заведено у агента.
+8. После правок sync/CI: прогнать `yarn run check`, при возможности `env -u PRIVATE_PRICE_URL yarn build` (должен собраться из JSON).
+9. Dev-сервер по возможности оставлять на порту 3333, если уже запущен для проверки.
+10. Документацию агентов (`AGENTS.md` и связанные) обновлять, если меняется sync/CI/контракт данных.
+
+## Карта ключевых файлов
+
+```text
+scripts/sync-taps.ts          оркестрация sync
+src/lib/price.ts              HTML прайса
+src/lib/price-match.ts        Excel → цена
+src/lib/search.ts             Untappd / hash cache
+src/lib/taps.ts               Map beer_slug → tap
+src/lib/runtime-env.ts        env для Astro + Node
+src/pages/taps/index.astro    UI кранов (только collection)
+src/pages/taps/feed.xml.ts    YML
+src/content.config.ts         Zod + loaders
+.github/workflows/*           Pages pipeline
+```
+
+## Cursor Cloud (если применимо)
+
+- Node/Yarn должны удовлетворять `engines` и `.npmrc`.
+- Секреты прайса/Untappd — через secrets окружения агента, не в репо.
+- Для UI-проверок использовать браузер/computer use; для терминала — shell.
+- Старт: `yarn dev` (порт 3333).
