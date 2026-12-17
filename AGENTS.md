@@ -33,6 +33,7 @@ yarn test                # Playwright
 |-----|------------|
 | `/` | Главная (header, location, contacts) |
 | `/taps/` | Список кранов из content collection |
+| `/tv/` | Сетка кранов на весь телевизор, без шапки. Те же данные, что `/taps/`. В карте сайта нет |
 | `/taps/feed.xml` | YML-каталог для агрегаторов |
 | `/beers/`, `/beers/[slug]/` | Каталог и карточка пива |
 | `/breweries/`, `/breweries/[slug]/` | Пивоварни |
@@ -169,6 +170,7 @@ src/lib/search.ts             Untappd / hash cache
 src/lib/taps.ts               Map beer_slug → tap
 src/lib/runtime-env.ts        env для Astro + Node
 src/pages/taps/index.astro    UI кранов (только collection)
+src/pages/tv/index.astro      экран для телевизора (только collection)
 src/pages/taps/feed.xml.ts    YML
 src/content.config.ts         Zod + loaders
 .github/workflows/*           Pages pipeline

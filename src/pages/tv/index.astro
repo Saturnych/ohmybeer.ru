@@ -1,0 +1,55 @@
+---
+import '$/styles/fonts.css';
+import '$/styles/screen.css';
+import { getCollection } from 'astro:content';
+import ScreenCard from '$/components/ScreenCard.astro';
+import siteData from '$/data/site.json';
+import {
+	abvLabel,
+	halfPriceLabel,
+	screenDetail,
+	tapBeerName,
+	tapBreweryName,
+	tapLabel,
+	tvGrid,
+} from '$/lib/screen';
+
+const taps = (await getCollection('taps'))
+	.map((item) => item.data)
+	.sort((a, b) => Number(a.tap) - Number(b.tap));
+const shape = tvGrid(taps.length);
+---
+
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<meta http-equiv="refresh" content="60" />
+		<title>{`${siteData.name} — экран`}</title>
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+	</head>
+	<body>
+		<main class="screen">
+			{taps.length > 0 ? (
+				<div class="screen-grid" style={`--cols: ${shape.cols}; --rows: ${shape.rows};`}>
+					{taps.map((tap) => (
+						<ScreenCard
+							tap={tap.tap}
+							beerName={tapBeerName(tap)}
+							breweryName={tapBreweryName(tap)}
+							detail={screenDetail(tap)}
+							abvLabel={abvLabel(tap.beer_abv)}
+							priceLabel={halfPriceLabel(tap.price)}
+							label={tapLabel(tap.beer_label)}
+						/>
+					))}
+				</div>
+			) : (
+				<p class="screen-empty">На кранах пока пусто.</p>
+			)}
+		</main>
+	</body>
+</html>
