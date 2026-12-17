@@ -39,8 +39,8 @@ jobs:
           PRIVATE_PRICE_URL: ${{ secrets.PRIVATE_PRICE_URL }}
         with:
           timeout_minutes: 10
-          max_attempts: 3
-          retry_wait_seconds: 30
+          max_attempts: 2
+          retry_wait_seconds: 15
           command: |
             if [ -z "$PRIVATE_PRICE_URL" ]; then
               echo "PRIVATE_PRICE_URL is required for the tap refresh"

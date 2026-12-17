@@ -1,0 +1,36 @@
+name: Retry failed Pages workflow
+
+# GITHUB_TOKEN cannot start a new workflow_dispatch run, but it can re-run an
+# existing failed run. Listen for cron/master failures and retry once.
+on:
+  workflow_run:
+    workflows:
+      - Cron GH Pages workflow
+      - Master GH Pages workflow
+    types:
+      - completed
+
+permissions:
+  actions: write
+
+concurrency:
+  group: retry-pages-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun-failed:
+    if: >
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 2
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run failed jobs once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+        run: |
+          echo "Workflow \"$WORKFLOW\" failed on attempt $ATTEMPT (run $RUN_ID)"
+          echo "Re-running failed jobs once"
+          gh run rerun "$RUN_ID" --failed
