@@ -1,0 +1,37 @@
+---
+interface Props {
+	tap: number;
+	beerName: string;
+	breweryName: string;
+	detail: string;
+	abvLabel: string | null;
+	priceLabel: string;
+	label: string | null;
+}
+
+const { tap, beerName, breweryName, detail, abvLabel, priceLabel, label } = Astro.props;
+const letter = beerName.slice(0, 1).toUpperCase() || '⟡';
+---
+
+<article class="screen-card">
+	<div class="screen-label-slot">
+		<div class="screen-label monogram" aria-hidden="true">
+			{letter}
+		</div>
+		{label ? (
+			<img class="screen-label" src={label} alt="" width="72" height="72" onerror="this.remove()" />
+		) : null}
+	</div>
+	<div class="screen-copy">
+		<h2>
+			<span class="tap">{tap}</span>
+			{beerName}
+		</h2>
+		<p class="muted">{breweryName}</p>
+		{detail ? <p class="muted">{detail}</p> : null}
+	</div>
+	<p class="screen-price">
+		{priceLabel}
+		{abvLabel ? <span class="screen-abv">{abvLabel}</span> : null}
+	</p>
+</article>

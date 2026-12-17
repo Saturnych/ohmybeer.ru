@@ -20,10 +20,10 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
-			filter: (page) => page !== 'https://ohmybeer.ru/untappd/',
+			filter: (page) => page !== 'https://ohmybeer.ru/untappd/' && !page.includes('/tv'),
 		}),
-  ],
-  vite: {
-    //plugins: [mkcert()],
-  },
+	],
+	vite: {
+		//plugins: [mkcert()],
+	},
 });
