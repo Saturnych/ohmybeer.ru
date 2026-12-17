@@ -10,19 +10,17 @@ on:
         default: ''
     outputs:
       status:
-        value: ${{ jobs.build-pages.outputs.status }}
+        value: ${{ jobs.deploy.outputs.status }}
+
+# Called workflows must declare what they need. The caller can only narrow this.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 jobs:
-  build-pages:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    outputs:
-      status: ${{ job.status }}
-
+  build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -44,7 +42,6 @@ jobs:
           PUBLIC_UNTAPPD_OAUTH_URL: ${{ vars.PUBLIC_UNTAPPD_OAUTH_URL }}
           PUBLIC_UNTAPPD_REDIRECT_URL: ${{ vars.PUBLIC_UNTAPPD_REDIRECT_URL }}
           PUBLIC_UNTAPPD_CLIENT_ID: ${{ vars.PUBLIC_UNTAPPD_CLIENT_ID }}
-
         run: |
           yarn
           yarn build
@@ -57,6 +54,50 @@ jobs:
         with:
           path: './dist'
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      status: ${{ job.status }}
+    runs-on: ubuntu-latest
+    steps:
+      # Separating deploy from build makes the Pages artifact visible first.
+      # Retries cover leftover "Found 0 artifact(s)" / API flakes.
+      - name: Deploy to GitHub Pages (attempt 1)
+        id: deploy1
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+
+      - name: Wait before retry
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 20
+
+      - name: Deploy to GitHub Pages (attempt 2)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before final retry
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (attempt 3)
+        id: deploy3
+        if: steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Record deployment URL
+        id: deployment
+        run: |
+          url="${{ steps.deploy3.outputs.page_url }}"
+          if [ -z "$url" ]; then url="${{ steps.deploy2.outputs.page_url }}"; fi
+          if [ -z "$url" ]; then url="${{ steps.deploy1.outputs.page_url }}"; fi
+          if [ -z "$url" ]; then
+            echo "All deploy attempts failed"
+            exit 1
+          fi
+          echo "page_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url"
