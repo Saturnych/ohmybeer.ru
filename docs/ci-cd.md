@@ -26,7 +26,7 @@ sync  →  notify-omb  →  deploy
 
 ## Важные нюансы
 
-1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` для книги цен.
+1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY`) для книги цен.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor).
 3. `GITHUB_TOKEN` push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true`.
