@@ -17,6 +17,9 @@ export default defineConfig({
 	},
 	build: {
 		concurrency: 2,
+		// Small site CSS (~6–20 KiB): inline to drop render-blocking /_astro/*.css
+		// and shorten the HTML → CSS → font critical chain.
+		inlineStylesheets: 'always',
 	},
 	integrations: [
 		sitemap({

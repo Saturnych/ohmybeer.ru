@@ -94,6 +94,57 @@ const structuredData = {
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="canonical" href={Astro.url} />
 
+		<!-- Critical fonts: start with HTML so they are not gated on Layout.css -->
+		<link
+			rel="preload"
+			href="/fonts/source-sans-3-400-cyrillic.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/source-sans-3-600-cyrillic.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/playfair-display-700-cyrillic.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/playfair-display-400-cyrillic.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/source-sans-3-400-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/source-sans-3-600-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/fonts/playfair-display-700-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content={Astro.url} />
