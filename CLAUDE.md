@@ -4,6 +4,7 @@
 
 Also see:
 
+- [`docs/`](./docs/README.md) — human-readable project guides
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) — GitHub Copilot
 - [`.cursor/rules/`](./.cursor/rules/) — Cursor project rules
 - [`static/llms.txt`](./static/llms.txt) — public `/llms.txt` for site agents (PageSpeed Agentic Browsing)

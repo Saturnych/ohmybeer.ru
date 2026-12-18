@@ -1,11 +1,18 @@
-# OHMYBEER.ru
+# Oh, My Beer!
 
+Статический сайт крафтового бара (Astro 7 → GitHub Pages).
+
+```bash
 yarn
-—
 yarn playwright
-—
-yarn dev
+yarn sync          # нужны секреты (.env.local)
+yarn dev           # http://localhost:3333
+yarn build         # только рендер из committed JSON
+```
 
-`yarn sync` refreshes `src/data/taps.json` and `src/data/search.json` from the price page and the Excel pricelist. It reads `.env.local` and `.env` (shell variables win) and prints whether each sync variable is set. It needs `PRIVATE_PRICE_URL`, `PUBLIC_UNTAPPD_API_URL`, and the Untappd client credentials. `yarn build` only renders the committed JSON and does not fetch prices. On GitHub Pages a push to `master` and the scheduled workflow both run `yarn sync`, commit `src/data` when it changed, then deploy.
+`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса и Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` и cron гоняют sync → notify-omb → deploy.
 
-For AI coding agents see **`AGENTS.md`** (also `CLAUDE.md` and `.github/copilot-instructions.md`).
+## Документация
+
+- **[`docs/`](./docs/README.md)** — архитектура, sync, CI, frontend, TV, тесты
+- **[`AGENTS.md`](./AGENTS.md)** — инструкции для ИИ-агентов (также `CLAUDE.md`, Copilot, `.cursor/rules`)

@@ -12,6 +12,8 @@
 | `.cursor/rules/*.mdc` | Cursor (alwaysApply + globs) |
 | `static/llms.txt` | Публичный `/llms.txt` для агентов, читающих сайт |
 
+Человекочитаемые гайды проекта: **[`docs/`](./docs/README.md)** (архитектура, sync, CI, frontend, …). При смене контрактов обновлять и `docs/`, и этот файл.
+
 ## Что это
 
 Статический сайт крафтового бара **Oh, My Beer!** (Москва): меню кранов, карточки пива и пивоварен, контакты, YML-фид.
@@ -177,7 +179,7 @@ Workflows в `.github/workflows/`:
 7. Предпочитать маленькие PR; ветки `cursor/<name>-…` если так заведено у агента.
 8. После правок sync/CI: прогнать `yarn run check`, при возможности `env -u PRIVATE_PRICE_URL yarn build` (должен собраться из JSON).
 9. Dev-сервер по возможности оставлять на порту 3333, если уже запущен для проверки.
-10. Документацию агентов (`AGENTS.md`, `CLAUDE.md`, Copilot, `.cursor/rules`, `static/llms.txt`) обновлять, если меняется sync/CI/контракт данных или публичная карта сайта.
+10. Документацию агентов (`AGENTS.md`, `CLAUDE.md`, Copilot, `.cursor/rules`, `static/llms.txt`) и `docs/` обновлять, если меняется sync/CI/контракт данных или публичная карта сайта.
 
 ## Карта ключевых файлов
 
@@ -193,6 +195,7 @@ src/pages/tv/index.astro      экран для телевизора (тольк
 src/pages/taps/feed.xml.ts    YML
 src/content.config.ts         Zod + loaders
 .github/workflows/*           Pages pipeline
+docs/                         человекочитаемые гайды
 AGENTS.md / CLAUDE.md         инструкции агентам
 .github/copilot-instructions.md
 .cursor/rules/*.mdc           Cursor rules
