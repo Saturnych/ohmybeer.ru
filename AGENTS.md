@@ -29,16 +29,16 @@ yarn test                # Playwright
 
 ### Страницы (`src/pages/`)
 
-| URL | Назначение |
-|-----|------------|
-| `/` | Главная (header, location, contacts) |
-| `/taps/` | Список кранов из content collection |
-| `/tv/` | Сетка кранов на весь телевизор, без шапки. Те же данные, что `/taps/`. В карте сайта нет |
-| `/taps/feed.xml` | YML-каталог для агрегаторов |
-| `/beers/`, `/beers/[slug]/` | Каталог и карточка пива |
-| `/breweries/`, `/breweries/[slug]/` | Пивоварни |
-| `/untappd/` | OAuth-ссылка Untappd (публичные env на билде) |
-| `/beers` → `/taps` | redirect в `astro.config.ts` |
+| URL                                 | Назначение                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `/`                                 | Главная (header, location, contacts)                                                     |
+| `/taps/`                            | Список кранов из content collection                                                      |
+| `/tv/`                              | Сетка кранов на весь телевизор, без шапки. Те же данные, что `/taps/`. В карте сайта нет |
+| `/taps/feed.xml`                    | YML-каталог для агрегаторов                                                              |
+| `/beers/`, `/beers/[slug]/`         | Каталог и карточка пива                                                                  |
+| `/breweries/`, `/breweries/[slug]/` | Пивоварни                                                                                |
+| `/untappd/`                         | OAuth-ссылка Untappd (публичные env на билде)                                            |
+| `/beers` → `/taps`                  | redirect в `astro.config.ts`                                                             |
 
 Алиасы импорта: `$/*`, `~/*`, `@/*` → `./src/*` (`tsconfig.json`).  
 Статика: каталог `static/` (= `publicDir`), не `public/`.
@@ -77,11 +77,11 @@ yarn sync  →  scripts/sync-taps.ts (tsx)
 
 Правила выхода sync:
 
-| Ситуация | Код | Файлы |
-|----------|-----|--------|
-| Нет `PRIVATE_PRICE_URL` | 0 | не трогает |
-| URL есть, кранов 0 | 1 | не трогает |
-| Успех | 0 | пишет JSON |
+| Ситуация                | Код | Файлы      |
+| ----------------------- | --- | ---------- |
+| Нет `PRIVATE_PRICE_URL` | 0   | не трогает |
+| URL есть, кранов 0      | 1   | не трогает |
+| Успех                   | 0   | пишет JSON |
 
 Локально sync читает `.env.local`, затем `.env` (уже заданные в shell/CI **не** перезаписываются). Печатает `set`/`empty` по ключам, **не значения**.
 
@@ -95,13 +95,13 @@ Node-скрипты, импортирующие `src/lib/*`, должны исп
 
 Шаблон: `.env.example`. Файлы `.env` / `.env.*` в gitignore (кроме example).
 
-| Ключ | Где нужен |
-|------|-----------|
-| `PRIVATE_PRICE_URL` | sync, e2e price test |
-| `PRIVATE_PRICE_TITLE` | e2e |
-| `PUBLIC_UNTAPPD_*` | sync + страница `/untappd` на билде |
-| `PRIVATE_UNTAPPD_*` | sync (API) |
-| `PUBLIC_APP_*` | билд (мета/сайт) |
+| Ключ                  | Где нужен                           |
+| --------------------- | ----------------------------------- |
+| `PRIVATE_PRICE_URL`   | sync, e2e price test                |
+| `PRIVATE_PRICE_TITLE` | e2e                                 |
+| `PUBLIC_UNTAPPD_*`    | sync + страница `/untappd` на билде |
+| `PRIVATE_UNTAPPD_*`   | sync (API)                          |
+| `PUBLIC_APP_*`        | билд (мета/сайт)                    |
 
 В Actions секреты не логировать. В коммиты не класть `.env`, токены, URL прайса из секретов.
 
@@ -109,14 +109,14 @@ Node-скрипты, импортирующие `src/lib/*`, должны исп
 
 Workflows в `.github/workflows/`:
 
-| Файл | Роль |
-|------|------|
-| `ci-master.yml` | push в `master` / manual → sync → deploy |
-| `ci-cron.yml` | cron `0 */3 * * *` (UTC) / manual → sync → deploy |
-| `sync-taps.yml` | reusable: `yarn sync`, коммит `src/data` при diff |
-| `build-deploy.yml` | reusable: offline `yarn build`, upload artifact, deploy Pages |
-| `retry-failed-pages.yml` | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз |
-| `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect` |
+| Файл                                | Роль                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
+| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual → sync → deploy                              |
+| `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
+| `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
+| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз |
+| `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect`                                          |
 
 Важные нюансы:
 

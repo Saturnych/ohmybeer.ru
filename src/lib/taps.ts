@@ -20,7 +20,10 @@ let cache: { key: string; map: Map<string, TapRecord> } | undefined;
 export const tapsByBeerSlug = async (): Promise<Map<string, TapRecord>> => {
 	const items = await getCollection('taps');
 	const key = items
-		.map((item) => `${item.id}:${item.data.beer_slug ?? ''}:${item.data.price ?? ''}:${item.data.updatedAt}`)
+		.map(
+			(item) =>
+				`${item.id}:${item.data.beer_slug ?? ''}:${item.data.price ?? ''}:${item.data.updatedAt}`,
+		)
 		.join('|');
 	if (cache?.key === key) return cache.map;
 

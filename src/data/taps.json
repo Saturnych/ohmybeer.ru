@@ -187,7 +187,7 @@
     "beer_style": "Pilsner - New Zealand",
     "term": "Augustine Wop-Wops",
     "hash": "417567757374696e6520576f702d576f7073",
-    "price": 0
+    "price": 800
   },
   {
     "id": 8,
@@ -235,7 +235,7 @@
     "beer_style": "Lager - Dortmunder / Export",
     "term": "Velka Morava Золотой ярлык",
     "hash": "56656c6b61204d6f7261766120d097d0bed0bbd0bed182d0bed0b920d18fd180d0bbd18bd0ba",
-    "price": 760
+    "price": 840
   },
   {
     "id": 10,
@@ -523,7 +523,7 @@
     "beer_style": "IPA - New England / Hazy",
     "term": "White Stone Сейды",
     "hash": "57686974652053746f6e6520d0a1d0b5d0b9d0b4d18b",
-    "price": 0
+    "price": 1000
   },
   {
     "id": 22,

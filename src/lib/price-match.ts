@@ -37,8 +37,7 @@ export const applyExcelPrices = (
 	const priced: PricedTap[] = taps.map((tap): PricedTap => {
 		const beer = tap.beer ?? '';
 		const brewery = tap.brewery ?? '';
-		const hash =
-			tap.hash || hashWithTextEncoder(`${brewery ? brewery + ' ' : ''}${beer}`);
+		const hash = tap.hash || hashWithTextEncoder(`${brewery ? brewery + ' ' : ''}${beer}`);
 		const candidates = [
 			tap.raw,
 			tap.name,

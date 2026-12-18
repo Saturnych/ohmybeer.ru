@@ -1,14 +1,38 @@
 import { runtimeEnvValue } from './runtime-env.ts';
 
-const PUBLIC_UNTAPPD_REDIRECT_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_REDIRECT_URL, 'PUBLIC_UNTAPPD_REDIRECT_URL', 'http://localhost:3300');
-const PUBLIC_UNTAPPD_API_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_API_URL, 'PUBLIC_UNTAPPD_API_URL');
-const PUBLIC_UNTAPPD_OAUTH_URL = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_OAUTH_URL, 'PUBLIC_UNTAPPD_OAUTH_URL');
-const PRIVATE_UNTAPPD_AUTH_URL = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_AUTH_URL, 'PRIVATE_UNTAPPD_AUTH_URL');
-const PUBLIC_UNTAPPD_CLIENT_ID = runtimeEnvValue(import.meta.env?.PUBLIC_UNTAPPD_CLIENT_ID, 'PUBLIC_UNTAPPD_CLIENT_ID');
-const PRIVATE_UNTAPPD_CLIENT_ID = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_CLIENT_ID, 'PRIVATE_UNTAPPD_CLIENT_ID');
-const PRIVATE_UNTAPPD_CLIENT_SECRET = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_CLIENT_SECRET, 'PRIVATE_UNTAPPD_CLIENT_SECRET');
-const PRIVATE_UNTAPPD_ACCESS_TOKEN = runtimeEnvValue(import.meta.env?.PRIVATE_UNTAPPD_ACCESS_TOKEN, 'PRIVATE_UNTAPPD_ACCESS_TOKEN');
-
+const PUBLIC_UNTAPPD_REDIRECT_URL = runtimeEnvValue(
+	import.meta.env?.PUBLIC_UNTAPPD_REDIRECT_URL,
+	'PUBLIC_UNTAPPD_REDIRECT_URL',
+	'http://localhost:3300',
+);
+const PUBLIC_UNTAPPD_API_URL = runtimeEnvValue(
+	import.meta.env?.PUBLIC_UNTAPPD_API_URL,
+	'PUBLIC_UNTAPPD_API_URL',
+);
+const PUBLIC_UNTAPPD_OAUTH_URL = runtimeEnvValue(
+	import.meta.env?.PUBLIC_UNTAPPD_OAUTH_URL,
+	'PUBLIC_UNTAPPD_OAUTH_URL',
+);
+const PRIVATE_UNTAPPD_AUTH_URL = runtimeEnvValue(
+	import.meta.env?.PRIVATE_UNTAPPD_AUTH_URL,
+	'PRIVATE_UNTAPPD_AUTH_URL',
+);
+const PUBLIC_UNTAPPD_CLIENT_ID = runtimeEnvValue(
+	import.meta.env?.PUBLIC_UNTAPPD_CLIENT_ID,
+	'PUBLIC_UNTAPPD_CLIENT_ID',
+);
+const PRIVATE_UNTAPPD_CLIENT_ID = runtimeEnvValue(
+	import.meta.env?.PRIVATE_UNTAPPD_CLIENT_ID,
+	'PRIVATE_UNTAPPD_CLIENT_ID',
+);
+const PRIVATE_UNTAPPD_CLIENT_SECRET = runtimeEnvValue(
+	import.meta.env?.PRIVATE_UNTAPPD_CLIENT_SECRET,
+	'PRIVATE_UNTAPPD_CLIENT_SECRET',
+);
+const PRIVATE_UNTAPPD_ACCESS_TOKEN = runtimeEnvValue(
+	import.meta.env?.PRIVATE_UNTAPPD_ACCESS_TOKEN,
+	'PRIVATE_UNTAPPD_ACCESS_TOKEN',
+);
 
 // Untappd search: {PUBLIC_UNTAPPD_API_URL}/search/beer?q=...&access_token=...
 // OAuth: {PUBLIC_UNTAPPD_OAUTH_URL}/?client_id=...&response_type=code&redirect_url=...
