@@ -126,14 +126,15 @@ body {
 .screen-card h2 {
 	margin: 0;
 	font-family: var(--font-body);
-	font-size: clamp(18px, 2.25vh, 34px);
+	font-size: clamp(14px, 1.75vh, 26px);
 	font-weight: 700;
-	line-height: 1.08;
+	line-height: 1.12;
 	letter-spacing: 0.01em;
 	width: 100%;
-	overflow-wrap: break-word;
+	/* Wrap only at spaces; colons stay glued via tvBeerDisplayName. */
+	overflow-wrap: normal;
 	word-break: normal;
-	hyphens: manual;
+	hyphens: none;
 }
 
 .screen-brewery {
@@ -222,7 +223,7 @@ body {
 	}
 
 	.screen-card h2 {
-		font-size: 24px;
+		font-size: 18px;
 	}
 
 	.screen-brewery {

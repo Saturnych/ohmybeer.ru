@@ -78,6 +78,18 @@ export function tapBeerName(tap: ScreenTap): string {
 	return tap.beer;
 }
 
+/**
+ * TV beer titles: keep ":" glued to the preceding word (never alone on a line)
+ * and allow a clean break after "+" in compound names.
+ */
+export function tvBeerDisplayName(name: string): string {
+	return name
+		.replace(/\s*:/g, ':')
+		.replace(/:/g, '\u2060:')
+		.replace(/:\s+/g, ':\u00A0')
+		.replace(/\+/g, '+\u200B');
+}
+
 export function screenDetail(tap: ScreenTap): string {
 	return tap.beer_style || tap.style || '';
 }
