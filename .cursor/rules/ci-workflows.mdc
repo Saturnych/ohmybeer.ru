@@ -1,0 +1,17 @@
+---
+description: GitHub Actions Pages pipeline rules
+globs:
+  - .github/workflows/**
+alwaysApply: false
+---
+
+# CI / Pages
+
+- Master/cron pipeline: **`sync` → `notify-omb` → `deploy`**.
+- `sync-taps.yml`: yarn sync + commit only — **no** omb.su call here.
+- `notify-omb.yml`: GET update URL; require JSON `ok: true`; up to 3 attempts (`nick-fields/retry`). URL from `vars.OMB_UPDATE_URL` or `https://omb.su/${PUBLIC_APP_NAME}/update` (do not hardcode the app slug — secret scanners).
+- Deploy must not be blocked by a failed notify (`always()` + sync result guards in callers).
+- Skip re-sync on `github-actions[bot]` pushes in `ci-master.yml`.
+- Concurrency group `pages`, `cancel-in-progress: true`.
+- Build job gets PUBLIC_* only — not `PRIVATE_PRICE_*` / private Untappd.
+- Ignore Vercel account-blocked checks for this repo (Pages is the host).

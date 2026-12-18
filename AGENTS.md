@@ -2,6 +2,16 @@
 
 Инструкции для ИИ-агентов, работающих с репозиторием. Читать перед изменениями кода, CI или данных кранов.
 
+**Пакет документации агентов (источник истины — этот файл):**
+
+| Файл | Для кого |
+| ---- | -------- |
+| `AGENTS.md` | Все агенты (полная карта) |
+| `CLAUDE.md` | Claude Code / совместимые агенты (краткий указатель) |
+| `.github/copilot-instructions.md` | GitHub Copilot |
+| `.cursor/rules/*.mdc` | Cursor (alwaysApply + globs) |
+| `static/llms.txt` | Публичный `/llms.txt` для агентов, читающих сайт |
+
 ## Что это
 
 Статический сайт крафтового бара **Oh, My Beer!** (Москва): меню кранов, карточки пива и пивоварен, контакты, YML-фид.
@@ -38,6 +48,7 @@ yarn test                # Playwright
 | `/beers/`, `/beers/[slug]/`         | Каталог и карточка пива                                                                  |
 | `/breweries/`, `/breweries/[slug]/` | Пивоварни                                                                                |
 | `/untappd/`                         | OAuth-ссылка Untappd (публичные env на билде)                                            |
+| `/llms.txt`                         | Карта сайта для LLM (`static/llms.txt`)                                                  |
 | `/beers` → `/taps`                  | redirect в `astro.config.ts`                                                             |
 
 Алиасы импорта: `$/*`, `~/*`, `@/*` → `./src/*` (`tsconfig.json`).  
@@ -166,7 +177,7 @@ Workflows в `.github/workflows/`:
 7. Предпочитать маленькие PR; ветки `cursor/<name>-…` если так заведено у агента.
 8. После правок sync/CI: прогнать `yarn run check`, при возможности `env -u PRIVATE_PRICE_URL yarn build` (должен собраться из JSON).
 9. Dev-сервер по возможности оставлять на порту 3333, если уже запущен для проверки.
-10. Документацию агентов (`AGENTS.md` и связанные) обновлять, если меняется sync/CI/контракт данных.
+10. Документацию агентов (`AGENTS.md`, `CLAUDE.md`, Copilot, `.cursor/rules`, `static/llms.txt`) обновлять, если меняется sync/CI/контракт данных или публичная карта сайта.
 
 ## Карта ключевых файлов
 
@@ -182,6 +193,10 @@ src/pages/tv/index.astro      экран для телевизора (тольк
 src/pages/taps/feed.xml.ts    YML
 src/content.config.ts         Zod + loaders
 .github/workflows/*           Pages pipeline
+AGENTS.md / CLAUDE.md         инструкции агентам
+.github/copilot-instructions.md
+.cursor/rules/*.mdc           Cursor rules
+static/llms.txt               публичный /llms.txt
 ```
 
 ## Cursor Cloud (если применимо)

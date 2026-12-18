@@ -1,3 +1,23 @@
-Follow **`AGENTS.md`** at the repository root for architecture, sync vs build, GitHub Actions, env vars, and project invariants.
+# GitHub Copilot — Oh, My Beer!
 
-Do not fetch the price page or Untappd during `yarn build` or Astro page render. Use `yarn sync` to refresh `src/data`. Keep displayed prices as `Math.round(price / 2)`.
+Follow **[`AGENTS.md`](../AGENTS.md)** at the repository root for architecture, sync vs build, GitHub Actions, env vars, and invariants.
+
+## Must follow
+
+- Astro **static** site on GitHub Pages. Package manager: **Yarn 1** (not pnpm/npm unless asked).
+- Public files: directory **`static/`** (Astro `publicDir`), not `public/`.
+- **`yarn build` / page frontmatter:** read committed JSON only — never fetch the price page or Untappd at build/render time.
+- **`yarn sync`** (`scripts/sync-taps.ts`) refreshes `src/data/taps.json` / `search.json` (and beer/brewery caches when needed).
+- UI price and feed price: **`Math.round(price / 2)`** — do not change without an explicit request.
+- CI jobs (master/cron): **`sync` → `notify-omb` → `deploy`**. Keep notify in `notify-omb.yml`, not inside `sync-taps.yml`.
+- Do not commit secrets, tokens, or private price URLs. Do not log secret values.
+- Excel prices: `src/lib/price-match.ts` (`normalizeLabel` Map). Micromatch is for Untappd search matching only.
+- Self-hosted fonts in `static/fonts/` + `src/styles/fonts.css`; no Google Fonts. No `latin-ext` `@font-face` (critical-path cost).
+- Badge text: dark on okay/accent/primary fills (WCAG AA).
+- Public agent map: `static/llms.txt` → served as `/llms.txt`.
+
+## Pointers
+
+- Cursor rules: `.cursor/rules/`
+- Claude / other agents: `CLAUDE.md`
+- Full guide: `AGENTS.md`
