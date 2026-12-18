@@ -139,7 +139,7 @@
     "beer_style": "IPA - Milkshake",
     "term": "Augustine Персик Маракуйя Милкшейк",
     "hash": "417567757374696e6520d09fd0b5d180d181d0b8d0ba20d09cd0b0d180d0b0d0bad183d0b9d18f20d09cd0b8d0bbd0bad188d0b5d0b9d0ba",
-    "price": 780
+    "price": 820
   },
   {
     "id": 6,
@@ -296,7 +296,7 @@
     "country": "Россия",
     "updatedAt": "2026-12-18T14:05:00+03:00",
     "hash": "6f627363757220457665727974696d652045766572797768657265",
-    "price": 0
+    "price": 1000
   },
   {
     "id": 13,
