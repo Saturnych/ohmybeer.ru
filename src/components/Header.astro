@@ -6,7 +6,11 @@ import siteData from '$/data/site.json';
 	<div class="header__content">
 		<a href="/" class="header__logo" aria-label={`${siteData.name}`}>
 			<picture>
-				<source srcset="/assets/logo.webp 1x, /assets/logo@2x.webp 2x" type="image/webp" />
+				<source
+					type="image/webp"
+					srcset="/assets/logo.webp 384w, /assets/logo-665.webp 665w, /assets/logo@2x.webp 768w"
+					sizes="(max-width: 416px) calc(100vw - 2rem), 384px"
+				/>
 				<img
 					src="/assets/logo.png"
 					alt={siteData.shortName}
