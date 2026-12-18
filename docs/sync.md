@@ -14,17 +14,17 @@ yarn sync   # tsx scripts/sync-taps.ts
 1. HTML прайса (PRIVATE_PRICE_URL) → cheerio / price.ts
 2. Обогащение Untappd / локальный beers_hash (search.ts)
 3. Запись search.json
-4. Цены из Excel (price-match.ts, normalizeLabel Map — не micromatch)
+4. Цены: сначала `omb_price_book` для slug этого бара, если строки нет — Excel (`price-match.ts`, `normalizeLabel` Map — не micromatch)
 5. Запись taps.json (+ updatedAt, Москва ISO +03:00)
 ```
 
 ## Коды выхода
 
-| Ситуация | Код | Файлы |
-| -------- | --- | ----- |
-| Нет `PRIVATE_PRICE_URL` | 0 | не трогает |
-| URL есть, кранов 0 | 1 | не трогает (**никогда** не писать пустой taps.json) |
-| Успех | 0 | пишет JSON |
+| Ситуация                | Код | Файлы                                               |
+| ----------------------- | --- | --------------------------------------------------- |
+| Нет `PRIVATE_PRICE_URL` | 0   | не трогает                                          |
+| URL есть, кранов 0      | 1   | не трогает (**никогда** не писать пустой taps.json) |
+| Успех                   | 0   | пишет JSON                                          |
 
 ## Цена на сайте
 
@@ -38,11 +38,12 @@ yarn sync   # tsx scripts/sync-taps.ts
 
 ## Матчинг
 
-| Задача | Модуль | Метод |
-| ------ | ------ | ----- |
-| Excel → цена | `price-match.ts` | нормализованная строка / Map |
-| Untappd search | `search.ts` | micromatch допустим |
-| Кран по slug | `taps.ts` → `tapsByBeerSlug()` | мемоизированная Map |
+| Задача                  | Модуль                         | Метод                             |
+| ----------------------- | ------------------------------ | --------------------------------- |
+| БД → цена               | `price-book.ts`                | `omb_price_book`, slug этого бара |
+| Excel → цена (fallback) | `price-match.ts`               | нормализованная строка / Map      |
+| Untappd search          | `search.ts`                    | micromatch допустим               |
+| Кран по slug            | `taps.ts` → `tapsByBeerSlug()` | мемоизированная Map               |
 
 ## Env при запуске
 

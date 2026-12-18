@@ -14,19 +14,19 @@ sync  →  notify-omb  →  deploy
 
 ## Workflows
 
-| Файл | Роль |
-| ---- | ---- |
-| `ci-master.yml` | push в `master` / manual |
-| `ci-cron.yml` | cron `0 */3 * * *` (UTC) / manual |
-| `sync-taps.yml` | reusable sync + commit |
-| `notify-omb.yml` | reusable notify (отдельный job) |
-| `build-deploy.yml` | reusable build + Pages |
-| `retry-failed-pages.yml` | при failure и `run_attempt < 2` → `gh run rerun --failed` один раз |
-| `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect` |
+| Файл                                | Роль                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `ci-master.yml`                     | push в `master` / manual                                           |
+| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual                                  |
+| `sync-taps.yml`                     | reusable sync + commit                                             |
+| `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
+| `build-deploy.yml`                  | reusable build + Pages                                             |
+| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` → `gh run rerun --failed` один раз |
+| `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы
 
-1. Build **не** получает `PRIVATE_PRICE_*` и private Untappd — только PUBLIC_*.
+1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY`) для книги цен.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor).
 3. `GITHUB_TOKEN` push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true`.
@@ -37,15 +37,14 @@ sync  →  notify-omb  →  deploy
 
 ## Ветки
 
-| Ветка | Роль |
-| ----- | ---- |
-| `master` | прод-деплой Pages |
-| `develop` | разработка (если используется) |
-| `static` / `redirect` | отдельные CI |
+| Ветка                 | Роль                           |
+| --------------------- | ------------------------------ |
+| `master`              | прод-деплой Pages              |
+| `develop`             | разработка (если используется) |
+| `static` / `redirect` | отдельные CI                   |
 
 Для записи в `master` боту нужно право push (branch protection).
 
 ## Что не чинить в этом репо
 
-- Vercel account-blocked checks — игнорировать; хост = GitHub Pages.
 - Жёсткий `Cache-Control: max-age=600` у Pages — без CDN поверх `_headers` не поможет.

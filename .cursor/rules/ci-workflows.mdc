@@ -13,5 +13,5 @@ alwaysApply: false
 - Deploy must not be blocked by a failed notify (`always()` + sync result guards in callers).
 - Skip re-sync on `github-actions[bot]` pushes in `ci-master.yml`.
 - Concurrency group `pages`, `cancel-in-progress: true`.
-- Build job gets PUBLIC_* only — not `PRIVATE_PRICE_*` / private Untappd.
-- Ignore Vercel account-blocked checks for this repo (Pages is the host).
+- Build job gets PUBLIC_* only — not `PRIVATE_PRICE_*` / `PRIVATE_SUPABASE_*` / private Untappd.
+- Sync job may read `PRIVATE_SUPABASE_SECRET_KEY` to price taps from `omb_price_book`.

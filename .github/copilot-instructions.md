@@ -11,7 +11,7 @@ Follow **[`AGENTS.md`](../AGENTS.md)** at the repository root for architecture, 
 - UI price and feed price: **`Math.round(price / 2)`** — do not change without an explicit request.
 - CI jobs (master/cron): **`sync` → `notify-omb` → `deploy`**. Keep notify in `notify-omb.yml`, not inside `sync-taps.yml`.
 - Do not commit secrets, tokens, or private price URLs. Do not log secret values.
-- Excel prices: `src/lib/price-match.ts` (`normalizeLabel` Map). Micromatch is for Untappd search matching only.
+- Tap prices: look up Supabase `omb_price_book` for this bar's venue slug first; if not found, use Excel via `src/lib/price-match.ts` (`normalizeLabel` Map). Micromatch is for Untappd search matching only.
 - Self-hosted fonts in `static/fonts/` + `src/styles/fonts.css`; no Google Fonts. No `latin-ext` `@font-face` (critical-path cost).
 - Badge text: dark on okay/accent/primary fills (WCAG AA).
 - Public agent map: `static/llms.txt` → served as `/llms.txt`.
