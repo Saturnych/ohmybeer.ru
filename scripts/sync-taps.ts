@@ -50,7 +50,7 @@ const { searchTaps } = await import('../src/lib/search.ts');
 const { saveJsonFile } = await import('../src/lib/utils.ts');
 
 const priceUrl = process.env.PRIVATE_PRICE_URL || '';
-const { taps: fetched } = await getPriceTableData();
+const { taps: fetched, updatedAt } = await getPriceTableData();
 
 if (!fetched?.length) {
 	if (!priceUrl) {
@@ -61,14 +61,22 @@ if (!fetched?.length) {
 	process.exit(1);
 }
 
+if (!updatedAt) {
+	console.error('Price page returned no update date. Leaving src/data unchanged.');
+	process.exit(1);
+}
+
+const stampUpdatedAt = <T extends Record<string, unknown>>(rows: T[]): T[] =>
+	rows.map((row) => ({ ...row, updatedAt }));
+
 const { taps: enriched } = await searchTaps(fetched);
-const taps = enriched?.length ? enriched : fetched;
+const taps = stampUpdatedAt(enriched?.length ? enriched : fetched);
 if (!saveJsonFile(taps, './src/data/search.json')) {
 	console.error('Failed to write src/data/search.json');
 	process.exit(1);
 }
 
-const priced = applyExcelPrices(taps);
+const priced = stampUpdatedAt(applyExcelPrices(taps));
 if (!priced.length) {
 	console.error('Tap list is empty after enrichment. Leaving src/data/taps.json unchanged.');
 	process.exit(1);
@@ -78,4 +86,4 @@ if (!saveJsonFile(priced, './src/data/taps.json')) {
 	process.exit(1);
 }
 
-console.log(`Synced ${priced.length} taps. updatedAt=${priced[0]?.updatedAt ?? ''}`);
+console.log(`Synced ${priced.length} taps. updatedAt=${updatedAt}`);

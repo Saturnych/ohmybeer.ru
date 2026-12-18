@@ -1,13 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import { dateToIntlFormat } from '$/lib/utils';
+import { formatTapUpdatedAt } from '$/lib/utils';
 import siteData from '$/data/site.json';
 import Layout from '$/layouts/Layout.astro';
 
 const taps = (await getCollection('taps'))
 	.map((item) => item.data)
 	.sort((a, b) => Number(a.tap) - Number(b.tap));
-const updatedAt = taps.length > 0 ? dateToIntlFormat(taps[0].updatedAt) : '';
+const updatedAt = taps.length > 0 ? formatTapUpdatedAt(taps[0].updatedAt) : '';
 
 const header = `На кранах`;
 const title = `${header} || ${siteData.name}`;

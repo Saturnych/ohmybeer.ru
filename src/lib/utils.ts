@@ -54,18 +54,57 @@ export const axiosRequest = async (
 	}
 };
 
+// Gainup / bar board times are Europe/Moscow wall clock.
+export const MOSCOW_TZ = 'Europe/Moscow';
+
+/** `18.12.2026` + `14:05` → `2026-12-18T14:05:00+03:00` */
+export const parseGainupUpdatedAt = (dateRu: string, timeRu: string): string => {
+	const [dd, mm, yyyy] = dateRu.split('.').map((part) => part.trim());
+	const [hh = '00', mi = '00'] = timeRu.trim().split(':');
+	if (!dd || !mm || !yyyy) return '';
+	return `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}T${hh.padStart(2, '0')}:${mi.padStart(2, '0')}:00+03:00`;
+};
+
+/** Legacy scrapes stored bare `YYYY-MM-DDTHH:mm` as Moscow wall time. */
+export const normalizeTapUpdatedAt = (strDate: string): string => {
+	if (!strDate) return strDate;
+	if (/Z$|[+-]\d{2}:?\d{2}$/.test(strDate)) return strDate;
+	const base = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(strDate) ? `${strDate}:00` : strDate;
+	return `${base}+03:00`;
+};
+
+/** Match gainup: `18.12.2026 14:05` (no comma). */
+export const formatTapUpdatedAt = (strDate: string): string => {
+	const date = new Date(normalizeTapUpdatedAt(strDate));
+	if (Number.isNaN(date.getTime())) return strDate;
+	const parts = new Intl.DateTimeFormat('ru-RU', {
+		timeZone: MOSCOW_TZ,
+		day: '2-digit',
+		month: '2-digit',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false,
+	}).formatToParts(date);
+	const get = (type: Intl.DateTimeFormatPartTypes): string =>
+		parts.find((part) => part.type === type)?.value ?? '';
+	return `${get('day')}.${get('month')}.${get('year')} ${get('hour')}:${get('minute')}`;
+};
+
 // utils
 export const dateToIntlFormat = (
 	strDate: string,
-	format: Record<string, string> = {
-		dateStyle: 'short', // 'full'
-		timeStyle: 'short', // 'long'
-		timeZone: 'UTC',
+	format: Intl.DateTimeFormatOptions = {
+		dateStyle: 'short',
+		timeStyle: 'short',
+		timeZone: MOSCOW_TZ,
 	},
 	locale: string = 'ru-RU',
 ): string => {
-	const timeZone: string = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-	return new Intl.DateTimeFormat(locale, { ...format, timeZone }).format(new Date(strDate));
+	const timeZone = format.timeZone ?? MOSCOW_TZ;
+	return new Intl.DateTimeFormat(locale, { ...format, timeZone }).format(
+		new Date(normalizeTapUpdatedAt(strDate)),
+	);
 };
 
 export const fileExists = (filename: string, mode: number = fs.constants.F_OK): boolean => {

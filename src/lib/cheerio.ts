@@ -1,5 +1,6 @@
 // cheerio
 import * as cheerio from 'cheerio';
+import { parseGainupUpdatedAt } from './utils.ts';
 
 const DEV =
 	import.meta.env?.DEV === true ||
@@ -47,11 +48,8 @@ export const getTableData = (source: string): TableData => {
 		.filter((f) => !!f);
 	if (updated.length < 2) return empty;
 
-	const updatedAt: string = `${updated[0]
-		.split('.')
-		.map((m) => m.trim())
-		.reverse()
-		.join('-')}T${updated[1]}`;
+	const updatedAt: string = parseGainupUpdatedAt(updated[0], updated[1]);
+	if (!updatedAt) return empty;
 	if (DEV) console.log('getTableData updatedAt:', updatedAt);
 
 	const taps: TapRow[] = [];
