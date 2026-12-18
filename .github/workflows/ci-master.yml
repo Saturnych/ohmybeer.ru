@@ -32,11 +32,16 @@ jobs:
     uses: ./.github/workflows/sync-taps.yml
     secrets: inherit
 
-  deploy:
+  notify-omb:
     needs: sync
-    # A failed price fetch still publishes the pushed commit. The sync job
-    # stays red, and the previous tap JSON is what the build renders.
-    if: ${{ !cancelled() && (github.event_name != 'push' || github.actor != 'github-actions[bot]') }}
+    if: ${{ !cancelled() && needs.sync.result == 'success' && (github.event_name != 'push' || github.actor != 'github-actions[bot]') }}
+    uses: ./.github/workflows/notify-omb.yml
+
+  deploy:
+    needs: [sync, notify-omb]
+    # Deploy follows sync even when notify-omb fails (or is skipped after a
+    # failed sync). A failed price fetch still publishes the pushed commit.
+    if: ${{ always() && !cancelled() && (github.event_name != 'push' || github.actor != 'github-actions[bot]') && (needs.sync.result == 'success' || needs.sync.result == 'failure') }}
     uses: ./.github/workflows/build-deploy.yml
     secrets: inherit
     with:
