@@ -126,7 +126,7 @@ body {
 
 .screen-card h2,
 .screen-beer {
-	margin: 0 0 0.55vh;
+	margin: 0 0 0.9vh;
 	font-family: var(--font-body);
 	--beer-name-max: 2.15vh;
 	--beer-name-min: 1.2vh;
