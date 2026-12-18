@@ -70,7 +70,9 @@ body {
 	width: 5.2vh;
 	height: 5.2vh;
 	flex-shrink: 0;
-	align-self: center;
+	/* Keep the label with the lowered beer text block. */
+	align-self: start;
+	margin-top: 3.8vh;
 }
 
 .screen-label {
@@ -96,8 +98,8 @@ body {
 
 .screen-copy {
 	min-width: 0;
-	/* Sit below the tap badge; wrap beer/brewery/style without ellipsis. */
-	padding-top: 1.2vh;
+	/* Clear tap/price row so beer text doesn’t blend into the top. */
+	padding-top: 3.8vh;
 	overflow: visible;
 }
 
@@ -108,15 +110,15 @@ body {
 	z-index: 2;
 	display: grid;
 	place-items: center;
-	min-width: 4.2vh;
-	height: 4.2vh;
-	padding: 0 0.45vh;
+	min-width: 3.6vh;
+	height: 3.6vh;
+	padding: 0 0.4vh;
 	border-radius: 999px;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
-	box-shadow: 0 0 0 0.22vh var(--color-bg-mid);
+	box-shadow: 0 0 0 0.2vh var(--color-bg-mid);
 	font-family: var(--font-body);
-	font-size: 2vh;
+	font-size: 1.7vh;
 	font-weight: 700;
 	line-height: 1;
 }
@@ -213,9 +215,9 @@ body {
 	}
 
 	.screen-card .tap {
-		min-width: 36px;
-		height: 36px;
-		font-size: 18px;
+		min-width: 32px;
+		height: 32px;
+		font-size: 16px;
 		border-radius: 999px;
 	}
 
