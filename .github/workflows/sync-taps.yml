@@ -95,10 +95,10 @@ jobs:
             echo "GET $url"
             resp="$(curl -fsS -m 20 "$url")"
             echo "$resp"
-            # Heredoc avoids shell breaking data.get('…') inside python -c '…'
-            printf '%s' "$resp" | python3 - <<'PY'
-            import json, sys
-            data = json.load(sys.stdin)
+            # Pass JSON via env: heredoc owns stdin; python -c '…' breaks on get('key').
+            OMB_RESP="$resp" python3 - <<'PY'
+            import json, os
+            data = json.loads(os.environ["OMB_RESP"])
             if data.get("ok") is not True:
                 raise SystemExit(f"omb.su update failed: {data!r}")
             print(
