@@ -60,6 +60,11 @@ body {
 	padding: 0.55vh 0.7vw;
 }
 
+.screen-card--empty {
+	background: transparent;
+	pointer-events: none;
+}
+
 .screen-label-slot {
 	position: relative;
 	width: 5.2vh;
