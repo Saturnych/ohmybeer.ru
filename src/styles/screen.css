@@ -72,7 +72,7 @@ body {
 	flex-shrink: 0;
 	/* Keep the label with the lowered beer text block. */
 	align-self: start;
-	margin-top: 3.8vh;
+	margin-top: 5.6vh;
 }
 
 .screen-label {
@@ -99,7 +99,7 @@ body {
 .screen-copy {
 	min-width: 0;
 	/* Clear tap/price row so beer text doesn’t blend into the top. */
-	padding-top: 3.8vh;
+	padding-top: 5.6vh;
 	overflow: visible;
 }
 
