@@ -17,8 +17,8 @@
 	--color-primary: #c9a227; /* Aged brass/copper */
 	--color-primary-dim: #a88920;
 	--color-secondary: #f5f0e6; /* Warm cream */
-	--color-accent: #a85a32; /* Terracotta */
-	--color-okay: #537c29;
+	--color-accent: #c97a4a; /* Terracotta — AA with dark badge text */
+	--color-okay: #689f38; /* Green — AA with dark badge text */
 	--color-error: red;
 
 	--color-text: #e8e4dc; /* Off-white */
@@ -354,7 +354,8 @@ small {
 	letter-spacing: 0.05em;
 	border-radius: var(--radius-sm);
 	background-color: var(--color-okay);
-	color: var(--color-secondary);
+	/* Dark text on green/terracotta/brass — cream on those fills failed WCAG AA */
+	color: var(--color-text-dark);
 }
 
 .badge--featured {
@@ -364,6 +365,7 @@ small {
 
 .badge--seasonal {
 	background-color: var(--color-accent);
+	color: var(--color-text-dark);
 }
 
 /* --------------------------------------------------------------------------

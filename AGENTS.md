@@ -134,13 +134,15 @@ Workflows в `.github/workflows/`:
 
 ## UI / ассеты
 
-- Шрифты self-hosted: `static/fonts/` + `src/styles/fonts.css` (Playfair Display, Source Sans 3, кириллица). Не возвращать blocking Google Fonts.
+- Шрифты self-hosted: `static/fonts/` + `src/styles/fonts.css` (Playfair Display, Source Sans 3, кириллица + latin). Не возвращать blocking Google Fonts.
+- В `fonts.css` нет `latin-ext` `@font-face` — иначе редкие диакритики (например Š) тянут ~30 KiB в critical path; glyph уходит в system fallback.
 - `font-display: optional` + preload критичных woff2 в `Layout.astro` — меньше CLS и короче critical path (HTML→CSS→fonts).
 - `build.inlineStylesheets: 'always'` — мелкий CSS инлайнится, без render-blocking `/_astro/*.css`.
+- Бейджи: тёмный текст на `--color-okay` / `--color-accent` / primary (WCAG AA); не возвращать cream-on-green/terracotta.
 - Логотип: WebP (`logo.webp`, `logo@2x.webp`) + PNG fallback в `Header.astro`.
 - Favicon links в Layout: ico, 32px, apple-touch 180, manifest — не раздувать.
-- Metrika: `webvisor: false`; загрузка после idle/`load`, чтобы не конкурировать с LCP.
-- Кеш: GitHub Pages жёстко отдаёт `Cache-Control: max-age=600` на всё; заголовки не настраиваются. Долгий кеш шрифтов/ассетов — только через CDN поверх (например Cloudflare Cache Rules). TTL Metrika контролирует Яндекс.
+- Metrika: `webvisor: false`; загрузка после idle/`load`, чтобы не конкурировать с LCP. TTL кеша Metrika задаёт Яндекс — из репо не меняется.
+- Кеш: GitHub Pages жёстко отдаёт `Cache-Control: max-age=600` на всё; `_headers` не поддерживается. Долгий кеш `/fonts/*` и `/assets/*` — только CDN поверх (Cloudflare Cache Rules). Без оранжевого облака insight «efficient cache lifetimes» для своих файлов останется.
 
 При фронтенд-дизайне с нуля — соблюдать user rules по композиции; на этом сайте сохранять текущий vintage/industrial язык (`global.css`).
 
