@@ -119,7 +119,7 @@ body {
 	box-shadow: 0 0 0 0.2vh var(--color-bg-mid);
 	font-family: var(--font-body);
 	/* Digit larger than before; circle size stays 3.6vh. */
-	font-size: 2.25vh;
+	font-size: 2.55vh;
 	font-weight: 800;
 	line-height: 1;
 }
@@ -219,7 +219,7 @@ body {
 	.screen-card .tap {
 		min-width: 32px;
 		height: 32px;
-		font-size: 20px;
+		font-size: 22px;
 		border-radius: 999px;
 	}
 
