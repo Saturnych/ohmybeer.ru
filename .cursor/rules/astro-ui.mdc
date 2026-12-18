@@ -1,0 +1,21 @@
+---
+description: Astro pages, styles, fonts, a11y and performance
+globs:
+  - src/pages/**
+  - src/components/**
+  - src/layouts/**
+  - src/styles/**
+  - astro.config.ts
+alwaysApply: false
+---
+
+# Astro UI
+
+- Preserve vintage/industrial look (`global.css` tokens). Do not redesign wholesale unless asked.
+- `build.inlineStylesheets: 'always'` — keep small CSS inlined (no render-blocking `/_astro/*.css` unless intentional).
+- Fonts: self-hosted woff2; `font-display: optional`; preload critical faces in `Layout.astro`. **No** `latin-ext` `@font-face`.
+- Badges: dark text on `--color-okay` / `--color-accent` / primary (WCAG AA).
+- Metrika: `webvisor: false`; load after idle/`load` — do not remove analytics unless asked.
+- `/tv/`: fullscreen tap grid, no site chrome; same tap collection as `/taps/`.
+- Heading order: no skipped levels (e.g. h2 then h3, not h4).
+- Import aliases `$/*`, `~/*`, `@/*` → `src/*` (Astro/TS only).

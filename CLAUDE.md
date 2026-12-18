@@ -1,10 +1,40 @@
 # Claude / coding agents
 
-Следуй **`AGENTS.md`** в корне репозитория.
+**Source of truth:** [`AGENTS.md`](./AGENTS.md) at the repository root. Read it before changing code, CI, or tap data.
 
-Кратко:
+Also see:
 
-- Astro static → GitHub Pages; `yarn build` только рендерит committed JSON.
-- Краны обновляет `yarn sync` (`scripts/sync-taps.ts`), не страницы и не билд.
-- Цена на сайте: `Math.round(price / 2)` — не менять без просьбы.
-- Не коммитить секреты; не возвращать сетевой fetch прайса в build.
+- [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) — GitHub Copilot
+- [`.cursor/rules/`](./.cursor/rules/) — Cursor project rules
+- [`static/llms.txt`](./static/llms.txt) — public `/llms.txt` for site agents (PageSpeed Agentic Browsing)
+
+## Stack
+
+- Astro 7 **static** → GitHub Pages (`yarn build` → `dist/`)
+- Yarn 1 + Node `>=24.22.1` (`engine-strict`)
+- Public assets live in `static/` (`publicDir`), not `public/`
+
+## Critical invariants
+
+1. **`yarn build` does not fetch taps.** It only renders committed `src/data/*.json`.
+2. Refresh taps with **`yarn sync`** (`scripts/sync-taps.ts`) when secrets are available.
+3. Displayed price is **`Math.round(price / 2)`** (half-pour). Do not “fix” without an explicit ask.
+4. Never commit secrets, `.env`, or private price/Untappd URLs.
+5. Do not put price/Untappd network fetches back into Astro page frontmatter or the build.
+6. CI pipeline jobs: **`sync` → `notify-omb` → `deploy`**. Notify failure must not paint sync red or block deploy.
+7. Prefer small PRs; agent branches `cursor/<name>-3853` when that convention applies.
+
+## Commands
+
+```bash
+yarn
+yarn sync          # needs PRIVATE_* / PUBLIC_UNTAPPD_* secrets
+yarn dev           # http://localhost:3333
+yarn build         # offline render from JSON
+yarn run check     # tsc --noEmit
+yarn test          # Playwright
+```
+
+## When editing docs
+
+If sync/CI/data contracts change, update `AGENTS.md` and keep `CLAUDE.md` / Copilot / Cursor rules aligned (short pointers + invariants, not a second full copy).

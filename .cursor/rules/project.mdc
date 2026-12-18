@@ -1,0 +1,20 @@
+---
+description: Oh, My Beer! — project overview and hard invariants for all agents
+alwaysApply: true
+---
+
+# Project
+
+Craft-bar static site (Astro 7 → GitHub Pages). Full guide: **`AGENTS.md`**.
+
+## Invariants
+
+- `yarn build` / Astro pages **only** read committed `src/data` JSON — no network price/Untappd at build or in frontmatter.
+- Refresh taps with `yarn sync` (`scripts/sync-taps.ts`) when secrets exist.
+- Displayed price: `Math.round(price / 2)` — do not change without an explicit ask.
+- Never commit secrets, `.env`, private price URLs, or Untappd tokens; never print secret values.
+- Public assets directory is **`static/`** (not `public/`).
+- Yarn 1 + Node `>=24.22.1`.
+- CI jobs: `sync` → `notify-omb` → `deploy`. Notify lives in `notify-omb.yml` and must not fail the sync job.
+- Prefer small PRs; update `AGENTS.md` when sync/CI/data contracts change.
+- Public `/llms.txt` comes from `static/llms.txt`.

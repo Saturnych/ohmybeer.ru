@@ -1,0 +1,22 @@
+---
+description: Tap sync, price matching, and src/data rules
+globs:
+  - scripts/**
+  - src/lib/price*.ts
+  - src/lib/search.ts
+  - src/lib/cheerio.ts
+  - src/lib/taps.ts
+  - src/data/**
+  - src/content.config.ts
+alwaysApply: false
+---
+
+# Sync and data
+
+- Orchestrator: `scripts/sync-taps.ts` (tsx). Exit 0 and leave files alone if `PRIVATE_PRICE_URL` is missing; exit 1 if URL is set but taps are empty — **never** write empty `taps.json`.
+- After scrape: stamp `updatedAt` as Moscow ISO (`+03:00`); display with `formatTapUpdatedAt` (gainup style, no comma).
+- Excel prices: `price-match.ts` / `normalizeLabel` Map — not micromatch.
+- Untappd search matching may use micromatch; hash cache under `src/data/beers_hash/`.
+- Zod in `content.config.ts` must keep fields like `raw`, `name`, `hash`, `term` (optional).
+- Node scripts importing `src/lib/*` use **relative `.ts` paths** — `$/` aliases do not work in plain Node.
+- Env: `src/lib/runtime-env.ts` (Astro `import.meta.env` + `process.env`).
