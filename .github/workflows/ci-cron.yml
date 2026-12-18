@@ -25,8 +25,15 @@ jobs:
     uses: ./.github/workflows/sync-taps.yml
     secrets: inherit
 
-  deploy:
+  notify-omb:
     needs: sync
+    if: ${{ !cancelled() && needs.sync.result == 'success' }}
+    uses: ./.github/workflows/notify-omb.yml
+
+  deploy:
+    needs: [sync, notify-omb]
+    # Publish after a successful sync even if notify-omb fails.
+    if: ${{ always() && !cancelled() && needs.sync.result == 'success' }}
     uses: ./.github/workflows/build-deploy.yml
     secrets: inherit
     with:
