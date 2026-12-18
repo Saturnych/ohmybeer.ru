@@ -51,5 +51,5 @@ yarn sync   # tsx scripts/sync-taps.ts
 
 ## CI
 
-После sync в master/cron и по внешнему событию `sync-deploy`: job `notify-omb` (пинг omb.su), затем `deploy`.  
-Notify **не** внутри `sync-taps.yml`. Подробнее: [ci-cd.md](./ci-cd.md).
+После sync в master, по cron и по внешнему событию `sync-deploy` идут job `notify-omb` (пинг omb.su), затем `deploy`.  
+Событие `sync-deploy` объявлено в `ci-cron.yml` как `repository_dispatch`. Его можно прислать запросом `POST /repos/.../dispatches` с токеном Contents: write. Notify **не** внутри `sync-taps.yml`. Как вызвать и что происходит при падении sync: [ci-cd.md](./ci-cd.md).

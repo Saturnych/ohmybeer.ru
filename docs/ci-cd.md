@@ -12,6 +12,41 @@ sync  →  notify-omb  →  deploy
 
 Падение notify **не** красит sync и **не** блокирует deploy.
 
+## Внешний запуск
+
+Код триггера лежит в [`ci-cron.yml`](../.github/workflows/ci-cron.yml):
+
+```yaml
+repository_dispatch:
+  types: [sync-deploy]
+```
+
+`repository_dispatch` — событие GitHub, которое приходит снаружи через API, без пуша в репозиторий и без кнопки в Actions. Тип `sync-deploy` выбран так, чтобы этот workflow не реагировал на другие внешние события.
+
+После события выполняются те же jobs, что у cron и у ручного запуска этого workflow:
+
+1. `sync` обновляет данные кранов и коммитит их в `master`, если есть diff.
+2. `notify-omb` сообщает omb.su, что данные обновились.
+3. `deploy` собирает сайт из закоммиченного JSON и публикует GitHub Pages.
+
+Deploy ждёт успешный sync. Падение notify deploy не останавливает. Прогон идёт с `master`: sync коммитит только туда.
+
+Вызов:
+
+```bash
+curl -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
+  -d '{"event_type":"sync-deploy"}'
+```
+
+- `GITHUB_TOKEN` — токен вызывающей стороны с правом Contents: write. В репозитории и в секретах Actions его хранить не нужно.
+- `GITHUB_REPOSITORY` — `владелец/имя` этого репозитория.
+- Успешный ответ API — `204 No Content`. Это значит, что GitHub принял событие.
+- Сам workflow стартует только когда `ci-cron.yml` с этим триггером уже лежит в `master`. Пока изменение в другой ветке, ответ всё равно может быть `204`, а прогон не начнётся.
+- Ручной запуск из вкладки Actions по-прежнему доступен через `workflow_dispatch` у того же файла.
+
 ## Workflows
 
 | Файл                                | Роль                                                               |
@@ -34,15 +69,7 @@ sync  →  notify-omb  →  deploy
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 8. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
-9. Внешний запуск того же пайплайна (sync → notify-omb → deploy). API отвечает `204`, а workflow стартует, когда `ci-cron.yml` с этим триггером уже в `master`. Если sync падает, deploy не стартует. Токену нужно право Contents: write; в репозиторий его не класть.
-
-```bash
-curl -X POST \
-  -H "Accept: application/vnd.github+json" \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
-  -d '{"event_type":"sync-deploy"}'
-```
+9. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует.
 
 ## Ветки
 
