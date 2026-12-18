@@ -100,20 +100,20 @@ body {
 
 .screen-card .tap {
 	position: absolute;
-	top: 0.35vh;
-	left: 0.3vw;
+	top: 0.3vh;
+	left: 0.25vw;
 	z-index: 2;
 	display: grid;
 	place-items: center;
-	min-width: 4.6vh;
-	height: 4.6vh;
-	padding: 0 0.55vh;
+	min-width: 5.3vh;
+	height: 5.3vh;
+	padding: 0 0.6vh;
 	border-radius: 999px;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
 	box-shadow: 0 0 0 0.28vh var(--color-bg-mid);
 	font-family: var(--font-body);
-	font-size: 2.2vh;
+	font-size: 2.55vh;
 	font-weight: 700;
 	line-height: 1;
 }
@@ -185,7 +185,7 @@ body {
 	padding-top: 0.2vh;
 	/* Bold sans — clearer price numerals on TV than display serif. */
 	font-family: var(--font-body);
-	font-size: clamp(28px, 3.8vh, 62px);
+	font-size: clamp(24px, 3.2vh, 52px);
 	font-weight: 700;
 	letter-spacing: 0.01em;
 	line-height: 1;
@@ -215,9 +215,9 @@ body {
 	}
 
 	.screen-card .tap {
-		min-width: 40px;
-		height: 40px;
-		font-size: 20px;
+		min-width: 46px;
+		height: 46px;
+		font-size: 23px;
 	}
 
 	.screen-card h2 {
@@ -233,6 +233,6 @@ body {
 	}
 
 	.screen-price {
-		font-size: 30px;
+		font-size: 26px;
 	}
 }
