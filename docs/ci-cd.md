@@ -47,5 +47,4 @@ sync  →  notify-omb  →  deploy
 
 ## Что не чинить в этом репо
 
-- Vercel account-blocked checks — игнорировать; хост = GitHub Pages.
 - Жёсткий `Cache-Control: max-age=600` у Pages — без CDN поверх `_headers` не поможет.
