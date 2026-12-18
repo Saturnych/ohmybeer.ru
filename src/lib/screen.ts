@@ -32,8 +32,8 @@ export function tvGrid(count: number): { cols: number; rows: number } {
 
 /**
  * Place taps into a dense grid. After a numbering gap (e.g. 25 then 31–33),
- * pin the trailing group to the right edge of the last row and keep the
- * last primary tap(s) on the left of that row (e.g. 25 · · 31 32 33).
+ * keep the earlier taps left-aligned and pin the trailing group to the
+ * right edge of the grid so empty cells sit in the middle of the last rows.
  */
 export function tvSlots(
 	taps: ScreenTap[],
@@ -55,35 +55,14 @@ export function tvSlots(
 
 	const primary = sorted.slice(0, split);
 	const trailing = sorted.slice(split);
-	if (trailing.length === 0) {
-		for (let i = 0; i < primary.length && i < capacity; i++) slots[i] = primary[i];
-		return slots;
-	}
+	const reservedStart = Math.max(0, capacity - trailing.length);
 
-	const trailingStart = Math.max(0, capacity - trailing.length);
+	let next = 0;
+	for (let i = 0; i < reservedStart && next < primary.length; i++) {
+		slots[i] = primary[next++];
+	}
 	for (let i = 0; i < trailing.length; i++) {
-		slots[trailingStart + i] = trailing[i];
-	}
-
-	const lastRowStart = Math.max(0, (rows - 1) * cols);
-	const lastRowPrimaryCap = Math.max(0, trailingStart - lastRowStart);
-	const priorCap = lastRowStart;
-
-	let lastRowPrimaryCount = Math.max(0, primary.length - priorCap);
-	lastRowPrimaryCount = Math.min(lastRowPrimaryCount, lastRowPrimaryCap);
-	// If primary would end before the last row, still pin its last tap left on that row.
-	if (lastRowPrimaryCount === 0 && primary.length > 0 && lastRowPrimaryCap > 0) {
-		lastRowPrimaryCount = 1;
-	}
-
-	const priorPrimary = primary.slice(0, primary.length - lastRowPrimaryCount);
-	const lastPrimary = primary.slice(primary.length - lastRowPrimaryCount);
-
-	for (let i = 0; i < priorPrimary.length && i < priorCap; i++) {
-		slots[i] = priorPrimary[i];
-	}
-	for (let i = 0; i < lastPrimary.length; i++) {
-		slots[lastRowStart + i] = lastPrimary[i];
+		slots[reservedStart + i] = trailing[i];
 	}
 	return slots;
 }
