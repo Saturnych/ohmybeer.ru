@@ -2,6 +2,7 @@
 interface Props {
 	tap: number;
 	beerName: string;
+	beerNameRest?: string | null;
 	breweryName: string;
 	detail: string;
 	abvLabel: string | null;
@@ -9,7 +10,8 @@ interface Props {
 	label: string | null;
 }
 
-const { tap, beerName, breweryName, detail, abvLabel, priceLabel, label } = Astro.props;
+const { tap, beerName, beerNameRest = null, breweryName, detail, abvLabel, priceLabel, label } =
+	Astro.props;
 const letter = beerName.slice(0, 1).toUpperCase() || '⟡';
 ---
 
@@ -24,7 +26,10 @@ const letter = beerName.slice(0, 1).toUpperCase() || '⟡';
 		) : null}
 	</div>
 	<div class="screen-copy">
-		<h2>{beerName}</h2>
+		<h2 class="screen-beer">
+			<span class="screen-beer-main">{beerName}</span>
+			{beerNameRest ? <span class="screen-beer-rest">{beerNameRest}</span> : null}
+		</h2>
 		<p class="screen-brewery">{breweryName}</p>
 		{detail ? <p class="screen-style">{detail}</p> : null}
 	</div>

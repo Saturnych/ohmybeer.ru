@@ -9,7 +9,7 @@ import {
 	halfPriceLabel,
 	screenDetail,
 	tapBeerName,
-	tvBeerDisplayName,
+	tvBeerTitleParts,
 	tapBreweryName,
 	tapLabel,
 	tvGrid,
@@ -38,25 +38,97 @@ const slots = tvSlots(taps, shape.cols, shape.rows);
 		<main class="screen">
 			{taps.length > 0 ? (
 				<div class="screen-grid" style={`--cols: ${shape.cols}; --rows: ${shape.rows};`}>
-					{slots.map((tap) =>
-						tap ? (
+					{slots.map((tap) => {
+						if (!tap) {
+							return <div class="screen-card screen-card--empty" aria-hidden="true" />;
+						}
+						const title = tvBeerTitleParts(tapBeerName(tap));
+						return (
 							<ScreenCard
 								tap={tap.tap}
-								beerName={tvBeerDisplayName(tapBeerName(tap))}
+								beerName={title.main}
+								beerNameRest={title.rest}
 								breweryName={tapBreweryName(tap)}
 								detail={screenDetail(tap)}
 								abvLabel={abvLabel(tap.beer_abv)}
 								priceLabel={halfPriceLabel(tap.price)}
 								label={tapLabel(tap.beer_label)}
 							/>
-						) : (
-							<div class="screen-card screen-card--empty" aria-hidden="true" />
-						),
-					)}
+						);
+					})}
 				</div>
 			) : (
 				<p class="screen-empty">На кранах пока пусто.</p>
 			)}
 		</main>
+		<script is:inline>
+			(() => {
+				const MAX_LINES = 2;
+
+				function parseSize(raw, fallbackPx) {
+					const value = String(raw || '').trim();
+					if (!value) return fallbackPx;
+					if (value.endsWith('vh')) {
+						return (parseFloat(value) / 100) * window.innerHeight;
+					}
+					if (value.endsWith('px')) return parseFloat(value);
+					const n = parseFloat(value);
+					return Number.isFinite(n) ? n : fallbackPx;
+				}
+
+				function fits(el, sizePx) {
+					el.style.fontSize = `${sizePx}px`;
+					const lh = parseFloat(getComputedStyle(el).lineHeight) || sizePx * 1.12;
+					const maxH = lh * MAX_LINES + 1;
+					return el.scrollHeight <= maxH + 0.5;
+				}
+
+				function fitTitle(el) {
+					const cs = getComputedStyle(el);
+					const max = parseSize(cs.getPropertyValue('--beer-name-max'), 32);
+					const min = parseSize(cs.getPropertyValue('--beer-name-min'), 12);
+					if (!Number.isFinite(max) || max <= 0) return;
+
+					let lo = Math.min(min, max);
+					let hi = Math.max(min, max);
+					let best = lo;
+
+					if (fits(el, hi)) {
+						el.style.fontSize = `${hi}px`;
+						return;
+					}
+
+					while (hi - lo > 0.35) {
+						const mid = (lo + hi) / 2;
+						if (fits(el, mid)) {
+							best = mid;
+							lo = mid;
+						} else {
+							hi = mid;
+						}
+					}
+					el.style.fontSize = `${best}px`;
+				}
+
+				function fitAll() {
+					document.querySelectorAll('.screen-beer').forEach(fitTitle);
+				}
+
+				const run = () => {
+					if (document.fonts?.ready) {
+						document.fonts.ready.then(fitAll).catch(fitAll);
+					} else {
+						fitAll();
+					}
+				};
+
+				if (document.readyState === 'loading') {
+					document.addEventListener('DOMContentLoaded', run);
+				} else {
+					run();
+				}
+				window.addEventListener('resize', fitAll);
+			})();
+		</script>
 	</body>
 </html>

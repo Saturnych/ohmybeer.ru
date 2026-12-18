@@ -50,7 +50,8 @@ body {
 .screen-card {
 	position: relative;
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
+	/* Price is absolutely placed; copy uses almost the full card width. */
+	grid-template-columns: auto minmax(0, 1fr);
 	align-items: start;
 	column-gap: 0.45vw;
 	min-height: 0;
@@ -124,22 +125,38 @@ body {
 	line-height: 1;
 }
 
-.screen-card h2 {
-	margin: 0;
+.screen-card h2,
+.screen-beer {
+	margin: 0 0 0.9vh;
 	font-family: var(--font-body);
-	font-size: clamp(17px, 2.15vh, 32px);
+	--beer-name-max: 2.35vh;
+	--beer-name-min: 1.35vh;
+	font-size: var(--beer-name-max);
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: 0.01em;
 	width: 100%;
-	/* Wrap only at spaces; colons stay glued via tvBeerDisplayName. */
+	/* Wrap only at spaces; hop list after ":" is smaller via .screen-beer-rest.
+	   Inline script fits font-size between --beer-name-min/max to the block. */
 	overflow-wrap: normal;
 	word-break: normal;
 	hyphens: none;
 }
 
+.screen-beer-main {
+	font-weight: 700;
+}
+
+.screen-beer-rest {
+	/* Hop / variant list after the colon — a bit smaller than the base name. */
+	font-size: 0.82em;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: #e4e0d6;
+}
+
 .screen-brewery {
-	margin: 0.15vh 0 0;
+	margin: 0;
 	color: var(--color-secondary);
 	font-size: clamp(14px, 1.7vh, 24px);
 	font-weight: 600;
@@ -179,12 +196,14 @@ body {
 }
 
 .screen-price {
+	position: absolute;
+	top: 0.2vh;
+	right: 0.55vw;
+	z-index: 2;
 	display: grid;
 	justify-items: end;
 	gap: 0.45vh;
 	margin: 0;
-	align-self: start;
-	padding-top: 0.2vh;
 	/* Bold sans — clearer price numerals on TV than display serif. */
 	font-family: var(--font-body);
 	font-size: clamp(24px, 3.2vh, 52px);
@@ -223,8 +242,11 @@ body {
 		border-radius: 999px;
 	}
 
-	.screen-card h2 {
-		font-size: 22px;
+	.screen-card h2,
+	.screen-beer {
+		--beer-name-max: 22px;
+		--beer-name-min: 14px;
+		font-size: var(--beer-name-max);
 	}
 
 	.screen-brewery {
