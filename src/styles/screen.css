@@ -182,13 +182,16 @@ body {
 	gap: 0.45vh;
 	margin: 0;
 	align-self: start;
-	padding-top: 0.35vh;
-	font-family: var(--font-heading);
-	font-size: clamp(18px, 2.5vh, 42px);
+	padding-top: 0.2vh;
+	/* Bold sans — clearer price numerals on TV than display serif. */
+	font-family: var(--font-body);
+	font-size: clamp(28px, 3.8vh, 62px);
+	font-weight: 700;
+	letter-spacing: 0.01em;
 	line-height: 1;
 	text-align: right;
 	white-space: nowrap;
-	color: var(--color-primary);
+	color: #ffe566;
 }
 
 .screen-abv {
@@ -230,6 +233,6 @@ body {
 	}
 
 	.screen-price {
-		font-size: 22px;
+		font-size: 30px;
 	}
 }
