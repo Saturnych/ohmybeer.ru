@@ -23,7 +23,7 @@ Also see:
 4. Sync prices: Supabase `omb_price_book` (this bar's venue slug) first, Excel if the row is missing. Secret: `PRIVATE_SUPABASE_SECRET_KEY`.
 5. Never commit secrets, `.env`, or private price/Untappd URLs.
 6. Do not put price/Untappd network fetches back into Astro page frontmatter or the build.
-7. CI pipeline jobs: **`sync` → `notify-omb` → `deploy`**. Notify failure must not paint sync red or block deploy.
+7. CI pipeline jobs: **`sync` → `notify-omb` → `deploy`**. Notify failure must not paint sync red or block deploy. External `sync-deploy` skips notify so it cannot loop.
 8. Prefer small PRs; agent branches `cursor/<name>-3853` when that convention applies.
 
 ## Commands

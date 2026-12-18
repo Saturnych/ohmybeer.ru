@@ -23,13 +23,13 @@ repository_dispatch:
 
 `repository_dispatch` — событие GitHub, которое приходит снаружи через API, без пуша в репозиторий и без кнопки в Actions. Тип `sync-deploy` выбран так, чтобы этот workflow не реагировал на другие внешние события.
 
-После события выполняются те же jobs, что у cron и у ручного запуска этого workflow:
+После события выполняются sync и deploy. Job `notify-omb` пропускается:
 
 1. `sync` обновляет данные кранов и коммитит их в `master`, если есть diff.
-2. `notify-omb` сообщает omb.su, что данные обновились.
+2. `notify-omb` не вызывается: GET на omb.su `…/update` из этого прогона мог бы снова запустить `sync-deploy` и зациклить обновление.
 3. `deploy` собирает сайт из закоммиченного JSON и публикует GitHub Pages.
 
-Deploy ждёт успешный sync. Падение notify deploy не останавливает. Прогон идёт с `master`: sync коммитит только туда.
+Cron и ручной `workflow_dispatch` этого же файла после успешного sync по-прежнему вызывают `notify-omb`. Deploy ждёт успешный sync и не ждёт ping omb.su. Прогон идёт с `master`: sync коммитит только туда.
 
 Вызов:
 
@@ -69,7 +69,7 @@ curl -X POST \
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 8. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
-9. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует.
+9. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
 
 ## Ветки
 

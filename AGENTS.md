@@ -126,7 +126,7 @@ Workflows в `.github/workflows/`:
 | Файл                                | Роль                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
-| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual / `repository_dispatch` `sync-deploy` → sync → deploy |
+| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual → sync → notify-omb → deploy; `repository_dispatch` `sync-deploy` → sync → deploy (без ping omb.su) |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
@@ -140,11 +140,11 @@ Workflows в `.github/workflows/`:
 3. GITHUB_TOKEN push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true` — новый push в `master` отменяет устаревшие прогоны в очереди.
 5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml`. Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
-6. Pipeline jobs по порядку: `sync` → `notify-omb` → `deploy`. Падение notify не красит sync и не блокирует deploy.
-7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
+6. Pipeline jobs по порядку: `sync` → `notify-omb` → `deploy`. Падение notify не красит sync и не блокирует deploy. На `repository_dispatch` `notify-omb` пропускается.
+7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток). Внешний `sync-deploy` этот GET не делает.
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 9. Планировщик GitHub **не гарантирует** точные каждые 3 часа — возможны задержки.
-10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-cron.yml` с `master`.
+10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-cron.yml` с `master`: sync и deploy, без ping omb.su.
 
 Для записи в `master` боту нужно право push (branch protection).
 
