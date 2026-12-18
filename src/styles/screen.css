@@ -51,13 +51,13 @@ body {
 	position: relative;
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
+	align-items: start;
 	column-gap: 0.45vw;
 	min-height: 0;
 	overflow: hidden;
 	background: var(--color-bg-mid);
 	border-radius: 1.1vh;
-	padding: 0.55vh 0.7vw;
+	padding: 0.45vh 0.65vw 0.5vh;
 }
 
 .screen-card--empty {
@@ -70,6 +70,7 @@ body {
 	width: 5.2vh;
 	height: 5.2vh;
 	flex-shrink: 0;
+	align-self: center;
 }
 
 .screen-label {
@@ -95,25 +96,27 @@ body {
 
 .screen-copy {
 	min-width: 0;
-	overflow: hidden;
+	/* Sit below the corner tap badge; wrap beer/brewery/style without ellipsis. */
+	padding-top: 1.8vh;
+	overflow: visible;
 }
 
 .screen-card .tap {
 	position: absolute;
-	top: 0.3vh;
-	left: 0.25vw;
+	top: 0;
+	left: 0;
 	z-index: 2;
 	display: grid;
 	place-items: center;
-	min-width: 5.3vh;
-	height: 5.3vh;
-	padding: 0 0.6vh;
-	border-radius: 999px;
+	min-width: 6.4vh;
+	height: 6.4vh;
+	padding: 0 0.7vh;
+	/* Flush into the card’s top-left corner. */
+	border-radius: 1.1vh 0 1.4vh 0;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
-	box-shadow: 0 0 0 0.28vh var(--color-bg-mid);
 	font-family: var(--font-body);
-	font-size: 2.55vh;
+	font-size: 3.1vh;
 	font-weight: 700;
 	line-height: 1;
 }
@@ -121,32 +124,28 @@ body {
 .screen-card h2 {
 	margin: 0;
 	font-family: var(--font-body);
-	font-size: clamp(22px, 2.7vh, 42px);
+	font-size: clamp(18px, 2.25vh, 34px);
 	font-weight: 700;
-	line-height: 1.12;
+	line-height: 1.08;
 	letter-spacing: 0.01em;
 	width: 100%;
-	overflow-wrap: normal;
+	overflow-wrap: break-word;
 	word-break: normal;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
+	hyphens: manual;
 }
 
 .screen-brewery {
-	margin: 0.2vh 0 0;
+	margin: 0.15vh 0 0;
 	color: var(--color-secondary);
-	font-size: clamp(16px, 2vh, 30px);
+	font-size: clamp(14px, 1.7vh, 24px);
 	font-weight: 600;
-	line-height: 1.2;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	line-height: 1.15;
+	overflow-wrap: break-word;
+	word-break: normal;
 }
 
 .screen-style {
-	margin: 0.2vh 0 0;
+	margin: 0.1vh 0 0;
 	/* Plain UI sans — easier to read on TV than display/body faces. */
 	font-family:
 		system-ui,
@@ -156,14 +155,13 @@ body {
 		'Helvetica Neue',
 		Arial,
 		sans-serif;
-	font-size: clamp(13px, 1.55vh, 22px);
+	font-size: clamp(12px, 1.35vh, 18px);
 	font-weight: 500;
 	letter-spacing: 0.02em;
-	line-height: 1.25;
+	line-height: 1.2;
 	color: #c4c0b6;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	overflow-wrap: break-word;
+	word-break: normal;
 }
 
 .screen-card .muted {
@@ -215,9 +213,10 @@ body {
 	}
 
 	.screen-card .tap {
-		min-width: 46px;
-		height: 46px;
-		font-size: 23px;
+		min-width: 52px;
+		height: 52px;
+		font-size: 28px;
+		border-radius: 1.1vh 0 14px 0;
 	}
 
 	.screen-card h2 {
