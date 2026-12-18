@@ -9,7 +9,7 @@ import {
 	halfPriceLabel,
 	screenDetail,
 	tapBeerName,
-	tvBeerDisplayName,
+	tvBeerTitleParts,
 	tapBreweryName,
 	tapLabel,
 	tvGrid,
@@ -38,21 +38,24 @@ const slots = tvSlots(taps, shape.cols, shape.rows);
 		<main class="screen">
 			{taps.length > 0 ? (
 				<div class="screen-grid" style={`--cols: ${shape.cols}; --rows: ${shape.rows};`}>
-					{slots.map((tap) =>
-						tap ? (
+					{slots.map((tap) => {
+						if (!tap) {
+							return <div class="screen-card screen-card--empty" aria-hidden="true" />;
+						}
+						const title = tvBeerTitleParts(tapBeerName(tap));
+						return (
 							<ScreenCard
 								tap={tap.tap}
-								beerName={tvBeerDisplayName(tapBeerName(tap))}
+								beerName={title.main}
+								beerNameRest={title.rest}
 								breweryName={tapBreweryName(tap)}
 								detail={screenDetail(tap)}
 								abvLabel={abvLabel(tap.beer_abv)}
 								priceLabel={halfPriceLabel(tap.price)}
 								label={tapLabel(tap.beer_label)}
 							/>
-						) : (
-							<div class="screen-card screen-card--empty" aria-hidden="true" />
-						),
-					)}
+						);
+					})}
 				</div>
 			) : (
 				<p class="screen-empty">На кранах пока пусто.</p>

@@ -90,6 +90,25 @@ export function tvBeerDisplayName(name: string): string {
 		.replace(/\+/g, '+\u200B');
 }
 
+/**
+ * Split "Name: hop list" so the TV can render the base name larger
+ * and the hop enumeration after the colon smaller.
+ */
+export function tvBeerTitleParts(name: string): { main: string; rest: string | null } {
+	const cleaned = name.replace(/\s*:/g, ':').trim();
+	const idx = cleaned.indexOf(':');
+	if (idx <= 0 || idx >= cleaned.length - 1) {
+		return { main: tvBeerDisplayName(cleaned), rest: null };
+	}
+	const main = cleaned.slice(0, idx).trim();
+	const hops = cleaned
+		.slice(idx + 1)
+		.trim()
+		.replace(/\+/g, '+\u200B');
+	if (!main || !hops) return { main: tvBeerDisplayName(cleaned), rest: null };
+	return { main, rest: `:\u00A0${hops}` };
+}
+
 export function screenDetail(tap: ScreenTap): string {
 	return tap.beer_style || tap.style || '';
 }

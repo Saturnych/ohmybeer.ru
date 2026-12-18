@@ -136,11 +136,23 @@ body {
 	line-height: 1.12;
 	letter-spacing: 0.01em;
 	width: 100%;
-	/* Wrap only at spaces; colons stay glued via tvBeerDisplayName.
+	/* Wrap only at spaces; hop list after ":" is smaller via .screen-beer-rest.
 	   Inline script fits font-size between --beer-name-min/max to the block. */
 	overflow-wrap: normal;
 	word-break: normal;
 	hyphens: none;
+}
+
+.screen-beer-main {
+	font-weight: 700;
+}
+
+.screen-beer-rest {
+	/* Hop / variant list after the colon — stays smaller than the base name. */
+	font-size: 0.72em;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: #e8e4da;
 }
 
 .screen-brewery {
