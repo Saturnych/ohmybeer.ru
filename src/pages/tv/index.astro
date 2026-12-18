@@ -12,12 +12,14 @@ import {
 	tapBreweryName,
 	tapLabel,
 	tvGrid,
+	tvSlots,
 } from '$/lib/screen';
 
 const taps = (await getCollection('taps'))
 	.map((item) => item.data)
 	.sort((a, b) => Number(a.tap) - Number(b.tap));
 const shape = tvGrid(taps.length);
+const slots = tvSlots(taps, shape.cols, shape.rows);
 ---
 
 <!doctype html>
@@ -35,17 +37,21 @@ const shape = tvGrid(taps.length);
 		<main class="screen">
 			{taps.length > 0 ? (
 				<div class="screen-grid" style={`--cols: ${shape.cols}; --rows: ${shape.rows};`}>
-					{taps.map((tap) => (
-						<ScreenCard
-							tap={tap.tap}
-							beerName={tapBeerName(tap)}
-							breweryName={tapBreweryName(tap)}
-							detail={screenDetail(tap)}
-							abvLabel={abvLabel(tap.beer_abv)}
-							priceLabel={halfPriceLabel(tap.price)}
-							label={tapLabel(tap.beer_label)}
-						/>
-					))}
+					{slots.map((tap) =>
+						tap ? (
+							<ScreenCard
+								tap={tap.tap}
+								beerName={tapBeerName(tap)}
+								breweryName={tapBreweryName(tap)}
+								detail={screenDetail(tap)}
+								abvLabel={abvLabel(tap.beer_abv)}
+								priceLabel={halfPriceLabel(tap.price)}
+								label={tapLabel(tap.beer_label)}
+							/>
+						) : (
+							<div class="screen-card screen-card--empty" aria-hidden="true" />
+						),
+					)}
 				</div>
 			) : (
 				<p class="screen-empty">На кранах пока пусто.</p>
