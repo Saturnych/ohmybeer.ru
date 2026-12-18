@@ -51,5 +51,5 @@ yarn sync   # tsx scripts/sync-taps.ts
 
 ## CI
 
-После sync в master/cron: job `notify-omb` (пинг omb.su), затем `deploy`.  
+После sync в master/cron и по внешнему событию `sync-deploy`: job `notify-omb` (пинг omb.su), затем `deploy`.  
 Notify **не** внутри `sync-taps.yml`. Подробнее: [ci-cd.md](./ci-cd.md).

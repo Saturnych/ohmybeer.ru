@@ -17,7 +17,7 @@ sync  →  notify-omb  →  deploy
 | Файл                                | Роль                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual                                           |
-| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual                                  |
+| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual / внешний `sync-deploy`          |
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
@@ -34,6 +34,15 @@ sync  →  notify-omb  →  deploy
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 8. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
+9. Внешний запуск того же пайплайна (sync → notify-omb → deploy). API отвечает `204`, а workflow стартует, когда `ci-cron.yml` с этим триггером уже в `master`. Если sync падает, deploy не стартует. Токену нужно право Contents: write; в репозиторий его не класть.
+
+```bash
+curl -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
+  -d '{"event_type":"sync-deploy"}'
+```
 
 ## Ветки
 

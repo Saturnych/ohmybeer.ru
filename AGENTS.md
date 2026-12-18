@@ -126,7 +126,7 @@ Workflows в `.github/workflows/`:
 | Файл                                | Роль                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
-| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual → sync → deploy                              |
+| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual / `repository_dispatch` `sync-deploy` → sync → deploy |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
@@ -144,6 +144,7 @@ Workflows в `.github/workflows/`:
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 9. Планировщик GitHub **не гарантирует** точные каждые 3 часа — возможны задержки.
+10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-cron.yml` с `master`.
 
 Для записи в `master` боту нужно право push (branch protection).
 

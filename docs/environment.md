@@ -37,6 +37,7 @@
 - Sync job: `secrets: inherit` (PRIVATE + PUBLIC). Для цен из БД нужен секрет `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY`).
 - Deploy/build: только PUBLIC_* (OAuth-страница).
 - Notify omb: `vars.OMB_UPDATE_URL` или сборка URL из `PUBLIC_APP_NAME` (слаг не хардкодить в workflow — secret scanners).
+- Внешний запуск sync/deploy не хранит токен в репозитории: вызывающая сторона шлёт `repository_dispatch` своим токеном с правом Contents: write.
 
 ## Правила
 
