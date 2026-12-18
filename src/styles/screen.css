@@ -50,7 +50,8 @@ body {
 .screen-card {
 	position: relative;
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
+	/* Price is absolutely placed; copy uses almost the full card width. */
+	grid-template-columns: auto minmax(0, 1fr);
 	align-items: start;
 	column-gap: 0.45vw;
 	min-height: 0;
@@ -128,8 +129,8 @@ body {
 .screen-beer {
 	margin: 0 0 0.9vh;
 	font-family: var(--font-body);
-	--beer-name-max: 2.15vh;
-	--beer-name-min: 1.2vh;
+	--beer-name-max: 2.35vh;
+	--beer-name-min: 1.35vh;
 	font-size: var(--beer-name-max);
 	font-weight: 700;
 	line-height: 1.12;
@@ -183,12 +184,14 @@ body {
 }
 
 .screen-price {
+	position: absolute;
+	top: 0.2vh;
+	right: 0.55vw;
+	z-index: 2;
 	display: grid;
 	justify-items: end;
 	gap: 0.45vh;
 	margin: 0;
-	align-self: start;
-	padding-top: 0.2vh;
 	/* Bold sans — clearer price numerals on TV than display serif. */
 	font-family: var(--font-body);
 	font-size: clamp(24px, 3.2vh, 52px);
