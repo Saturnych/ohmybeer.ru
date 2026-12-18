@@ -51,13 +51,13 @@ body {
 	position: relative;
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
+	align-items: start;
 	column-gap: 0.45vw;
 	min-height: 0;
 	overflow: hidden;
 	background: var(--color-bg-mid);
 	border-radius: 1.1vh;
-	padding: 0.55vh 0.7vw;
+	padding: 0.45vh 0.65vw 0.5vh;
 }
 
 .screen-card--empty {
@@ -70,6 +70,9 @@ body {
 	width: 5.2vh;
 	height: 5.2vh;
 	flex-shrink: 0;
+	/* Keep the label with the lowered beer text block. */
+	align-self: start;
+	margin-top: 5.6vh;
 }
 
 .screen-label {
@@ -95,25 +98,27 @@ body {
 
 .screen-copy {
 	min-width: 0;
-	overflow: hidden;
+	/* Clear tap/price row so beer text doesn’t blend into the top. */
+	padding-top: 5.6vh;
+	overflow: visible;
 }
 
 .screen-card .tap {
 	position: absolute;
-	top: 0.35vh;
-	left: 0.3vw;
+	top: 0.25vh;
+	left: 0.2vw;
 	z-index: 2;
 	display: grid;
 	place-items: center;
-	min-width: 4.6vh;
-	height: 4.6vh;
-	padding: 0 0.55vh;
+	min-width: 3.6vh;
+	height: 3.6vh;
+	padding: 0 0.4vh;
 	border-radius: 999px;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
-	box-shadow: 0 0 0 0.28vh var(--color-bg-mid);
+	box-shadow: 0 0 0 0.2vh var(--color-bg-mid);
 	font-family: var(--font-body);
-	font-size: 2.2vh;
+	font-size: 1.7vh;
 	font-weight: 700;
 	line-height: 1;
 }
@@ -121,32 +126,29 @@ body {
 .screen-card h2 {
 	margin: 0;
 	font-family: var(--font-body);
-	font-size: clamp(22px, 2.7vh, 42px);
+	font-size: clamp(14px, 1.75vh, 26px);
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: 0.01em;
 	width: 100%;
+	/* Wrap only at spaces; colons stay glued via tvBeerDisplayName. */
 	overflow-wrap: normal;
 	word-break: normal;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
+	hyphens: none;
 }
 
 .screen-brewery {
-	margin: 0.2vh 0 0;
+	margin: 0.15vh 0 0;
 	color: var(--color-secondary);
-	font-size: clamp(16px, 2vh, 30px);
+	font-size: clamp(14px, 1.7vh, 24px);
 	font-weight: 600;
-	line-height: 1.2;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	line-height: 1.15;
+	overflow-wrap: break-word;
+	word-break: normal;
 }
 
 .screen-style {
-	margin: 0.2vh 0 0;
+	margin: 0.1vh 0 0;
 	/* Plain UI sans — easier to read on TV than display/body faces. */
 	font-family:
 		system-ui,
@@ -156,14 +158,13 @@ body {
 		'Helvetica Neue',
 		Arial,
 		sans-serif;
-	font-size: clamp(13px, 1.55vh, 22px);
+	font-size: clamp(12px, 1.35vh, 18px);
 	font-weight: 500;
 	letter-spacing: 0.02em;
-	line-height: 1.25;
+	line-height: 1.2;
 	color: #c4c0b6;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	overflow-wrap: break-word;
+	word-break: normal;
 }
 
 .screen-card .muted {
@@ -182,13 +183,16 @@ body {
 	gap: 0.45vh;
 	margin: 0;
 	align-self: start;
-	padding-top: 0.35vh;
-	font-family: var(--font-heading);
-	font-size: clamp(18px, 2.5vh, 42px);
+	padding-top: 0.2vh;
+	/* Bold sans — clearer price numerals on TV than display serif. */
+	font-family: var(--font-body);
+	font-size: clamp(24px, 3.2vh, 52px);
+	font-weight: 700;
+	letter-spacing: 0.01em;
 	line-height: 1;
 	text-align: right;
 	white-space: nowrap;
-	color: var(--color-primary);
+	color: #ffe566;
 }
 
 .screen-abv {
@@ -212,13 +216,14 @@ body {
 	}
 
 	.screen-card .tap {
-		min-width: 40px;
-		height: 40px;
-		font-size: 20px;
+		min-width: 32px;
+		height: 32px;
+		font-size: 16px;
+		border-radius: 999px;
 	}
 
 	.screen-card h2 {
-		font-size: 24px;
+		font-size: 18px;
 	}
 
 	.screen-brewery {
@@ -230,6 +235,6 @@ body {
 	}
 
 	.screen-price {
-		font-size: 22px;
+		font-size: 26px;
 	}
 }

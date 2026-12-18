@@ -9,6 +9,7 @@ import {
 	halfPriceLabel,
 	screenDetail,
 	tapBeerName,
+	tvBeerDisplayName,
 	tapBreweryName,
 	tapLabel,
 	tvGrid,
@@ -41,7 +42,7 @@ const slots = tvSlots(taps, shape.cols, shape.rows);
 						tap ? (
 							<ScreenCard
 								tap={tap.tap}
-								beerName={tapBeerName(tap)}
+								beerName={tvBeerDisplayName(tapBeerName(tap))}
 								breweryName={tapBreweryName(tap)}
 								detail={screenDetail(tap)}
 								abvLabel={abvLabel(tap.beer_abv)}
