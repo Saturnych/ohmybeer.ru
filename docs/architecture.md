@@ -18,43 +18,43 @@ PRIVATE_PRICE_URL ──► yarn sync ──► src/data/*.json (git)
 
 ## Стек
 
-| Слой | Технология |
-| ---- | ---------- |
-| Фреймворк | Astro 7 (static) |
-| Язык | TypeScript |
-| Пакеты | Yarn 1 (`yarn.lock` v1) |
-| Node | `>=24.22.1` (`engine-strict`) |
-| Хостинг | GitHub Pages |
-| E2E | Playwright |
-| Парсинг прайса | cheerio + axios |
-| Excel цен | `node-xlsx` + `price-match.ts` |
+| Слой           | Технология                     |
+| -------------- | ------------------------------ |
+| Фреймворк      | Astro 7 (static)               |
+| Язык           | TypeScript                     |
+| Пакеты         | Yarn 1 (`yarn.lock` v1)        |
+| Node           | `>=24.22.1` (`engine-strict`)  |
+| Хостинг        | GitHub Pages                   |
+| E2E            | Playwright                     |
+| Парсинг прайса | cheerio + axios                |
+| Excel цен      | `node-xlsx` + `price-match.ts` |
 
 ## Страницы
 
-| URL | Назначение |
-| --- | ---------- |
-| `/` | Главная: шапка, адрес, часы, контакты |
-| `/taps/` | Список кранов |
-| `/tv/` | Полноэкранная сетка для ТВ (не в sitemap) |
-| `/taps/feed.xml` | YML-каталог для агрегаторов |
-| `/beers/`, `/beers/[slug]/` | Каталог и карточка пива |
-| `/breweries/`, `/breweries/[slug]/` | Пивоварни |
-| `/untappd/` | OAuth-ссылка Untappd |
-| `/llms.txt` | Карта сайта для LLM (`static/llms.txt`) |
-| `/beers` → `/taps` | redirect в `astro.config.ts` |
+| URL                                 | Назначение                                |
+| ----------------------------------- | ----------------------------------------- |
+| `/`                                 | Главная: шапка, адрес, часы, контакты     |
+| `/taps/`                            | Список кранов                             |
+| `/tv/`                              | Полноэкранная сетка для ТВ (не в sitemap) |
+| `/taps/feed.xml`                    | YML-каталог для агрегаторов               |
+| `/beers/`, `/beers/[slug]/`         | Каталог и карточка пива                   |
+| `/breweries/`, `/breweries/[slug]/` | Пивоварни                                 |
+| `/untappd/`                         | OAuth-ссылка Untappd                      |
+| `/llms.txt`                         | Карта сайта для LLM (`static/llms.txt`)   |
+| `/beers` → `/taps`                  | redirect в `astro.config.ts`              |
 
 ## Каталоги
 
-| Путь | Роль |
-| ---- | ---- |
-| `src/pages/` | Маршруты Astro |
-| `src/components/`, `src/layouts/` | UI |
-| `src/lib/` | Sync, матчинг, утилиты |
-| `src/data/` | JSON коллекций + Excel + site.json |
-| `src/styles/` | CSS (в т.ч. шрифты) |
-| `static/` | `publicDir` (шрифты, ассеты, robots, llms.txt) — не `public/` |
-| `scripts/` | `sync-taps.ts` |
-| `.github/workflows/` | CI/CD |
+| Путь                              | Роль                                                          |
+| --------------------------------- | ------------------------------------------------------------- |
+| `src/pages/`                      | Маршруты Astro                                                |
+| `src/components/`, `src/layouts/` | UI                                                            |
+| `src/lib/`                        | Sync, матчинг, утилиты                                        |
+| `src/data/`                       | JSON коллекций + Excel + site.json                            |
+| `src/styles/`                     | CSS (в т.ч. шрифты)                                           |
+| `static/`                         | `publicDir` (шрифты, ассеты, robots, llms.txt) — не `public/` |
+| `scripts/`                        | `sync-taps.ts`                                                |
+| `.github/workflows/`              | CI/CD                                                         |
 
 ## Алиасы импорта
 
@@ -69,7 +69,8 @@ Env: `src/lib/runtime-env.ts` (Astro `import.meta.env` + `process.env`).
 ```text
 scripts/sync-taps.ts     оркестрация sync
 src/lib/price.ts         HTML прайса
-src/lib/price-match.ts   Excel → цена (normalizeLabel Map)
+src/lib/price-book.ts    Supabase omb_price_book (slug этого бара)
+src/lib/price-match.ts   матчинг цен: БД, иначе Excel
 src/lib/search.ts        Untappd / beers_hash
 src/lib/taps.ts          Map beer_slug → tap
 src/lib/cheerio.ts       разбор таблицы прайса + updatedAt

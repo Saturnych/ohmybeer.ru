@@ -37,6 +37,10 @@ const syncEnvKeys = [
 	'PRIVATE_UNTAPPD_CLIENT_ID',
 	'PRIVATE_UNTAPPD_CLIENT_SECRET',
 	'PRIVATE_UNTAPPD_ACCESS_TOKEN',
+	'PRIVATE_SUPABASE_URL',
+	'PRIVATE_SUPABASE_SECRET_KEY',
+	'SUPABASE_URL',
+	'SUPABASE_SECRET_KEY',
 ];
 console.log('Sync environment:');
 for (const key of syncEnvKeys) {
@@ -45,7 +49,8 @@ for (const key of syncEnvKeys) {
 }
 
 const { getPriceTableData } = await import('../src/lib/price.ts');
-const { applyExcelPrices } = await import('../src/lib/price-match.ts');
+const { applyTapPrices, loadPriceMap } = await import('../src/lib/price-match.ts');
+const { loadVenuePriceBook } = await import('../src/lib/price-book.ts');
 const { searchTaps } = await import('../src/lib/search.ts');
 const { saveJsonFile } = await import('../src/lib/utils.ts');
 
@@ -76,7 +81,9 @@ if (!saveJsonFile(taps, './src/data/search.json')) {
 	process.exit(1);
 }
 
-const priced = stampUpdatedAt(applyExcelPrices(taps));
+const bookPrices = await loadVenuePriceBook();
+const excelPrices = loadPriceMap();
+const priced = stampUpdatedAt(applyTapPrices(taps, bookPrices, excelPrices));
 if (!priced.length) {
 	console.error('Tap list is empty after enrichment. Leaving src/data/taps.json unchanged.');
 	process.exit(1);
