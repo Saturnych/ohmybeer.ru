@@ -42,7 +42,7 @@ yarn sync   # tsx scripts/sync-taps.ts
 | ----------------------- | ------------------------------ | --------------------------------- |
 | БД → цена               | `price-book.ts`                | `omb_price_book`, slug этого бара |
 | Excel → цена (fallback) | `price-match.ts`               | нормализованная строка / Map      |
-| Untappd search          | `search.ts`                    | micromatch допустим               |
+| Untappd search          | `search.ts`                    | micromatch; если точного имени нет — одно близкое имя той же пивоварни (до 2 правок) |
 | Кран по slug            | `taps.ts` → `tapsByBeerSlug()` | мемоизированная Map               |
 
 ## Env при запуске

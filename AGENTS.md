@@ -176,7 +176,7 @@ Workflows в `.github/workflows/`:
 2. Не затирать `taps.json` пустым ответом прайса.
 3. Не коммитить секреты; не печатать значения секретов в логи/PR.
 4. Цену `/ 2` не «чинить» как баг.
-5. Цены: сначала `omb_price_book`, иначе Excel через `price-match.ts` (нормализованная строка). Micromatch оставить для Untappd search.
+5. Цены: сначала `omb_price_book`, иначе Excel через `price-match.ts` (нормализованная строка). Micromatch оставить для Untappd search. Если имя на Untappd отличается на 1–2 буквы и кандидат один, `search.ts` всё равно привязывает пиво.
 6. CI менять осторожно: sync и deploy — разные reusable workflows; retry — отдельный `workflow_run`.
 7. Предпочитать маленькие PR; ветки `cursor/<name>-…` если так заведено у агента.
 8. После правок sync/CI: прогнать `yarn run check`, при возможности `env -u PRIVATE_PRICE_URL yarn build` (должен собраться из JSON).

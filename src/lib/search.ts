@@ -10,6 +10,41 @@ export const searchBeer = async (searchstring: string): Promise<Record<string, a
 	return Object.assign({ beers: {}, now: Date.now(), meta: result?.meta }, result?.response);
 };
 
+const normalizeBeerName = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+const editDistance = (left: string, right: string): number => {
+	const rows = left.length + 1;
+	const cols = right.length + 1;
+	const distances = Array.from({ length: rows }, () => new Array<number>(cols).fill(0));
+	for (let i = 0; i < rows; i++) distances[i][0] = i;
+	for (let j = 0; j < cols; j++) distances[0][j] = j;
+	for (let i = 1; i < rows; i++) {
+		for (let j = 1; j < cols; j++) {
+			const cost = left[i - 1] === right[j - 1] ? 0 : 1;
+			distances[i][j] = Math.min(
+				distances[i - 1][j] + 1,
+				distances[i][j - 1] + 1,
+				distances[i - 1][j - 1] + cost,
+			);
+		}
+	}
+	return distances[left.length][right.length];
+};
+
+// Untappd titles sometimes differ from the tap list by a letter or two.
+const beerNameClose = (tapBeer: string, foundBeer: string): boolean => {
+	const tap = normalizeBeerName(tapBeer);
+	const found = normalizeBeerName(foundBeer);
+	if (tap.length < 8 || found.length < 8) return false;
+	if (Math.abs(tap.length - found.length) > 2) return false;
+	return editDistance(tap, found) <= 2;
+};
+
+const breweryNameMatches = (tap: Record<string, any>, breweryName: string): boolean =>
+	tap.brewery?.length > 0
+		? micromatch.isMatch(breweryName.trim().toLowerCase(), `${tap.brewery.trim().toLowerCase()}*`)
+		: !tap.brewery;
+
 export const searchTap = async (tap: Record<string, any>): Promise<Record<string, any>> => {
 	let beer: Record<string, any> | null = null;
 	let brewery: Record<string, any> | null = null;
@@ -38,13 +73,7 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 		if (found > 0 && Array.isArray(beers?.items)) {
 			let matchedIndex = -1;
 			for (let ind = 0; ind < beers.items.length; ind++) {
-				const breweryMatches: boolean =
-					tap.brewery?.length > 0
-						? micromatch.isMatch(
-								beers.items[ind].brewery.brewery_name.trim().toLowerCase(),
-								`${tap.brewery.trim().toLowerCase()}*`,
-							)
-						: !tap.brewery;
+				const breweryMatches = breweryNameMatches(tap, beers.items[ind].brewery.brewery_name);
 				const beerMatches: boolean = micromatch.isMatch(
 					beers.items[ind].beer.beer_name.trim().toLowerCase(),
 					`${tap.beer.trim().toLowerCase()}*`,
@@ -53,6 +82,16 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 					matchedIndex = ind;
 					break;
 				}
+			}
+			if (matchedIndex < 0) {
+				const closeMatches: number[] = [];
+				for (let ind = 0; ind < beers.items.length; ind++) {
+					const breweryMatches = breweryNameMatches(tap, beers.items[ind].brewery.brewery_name);
+					if (breweryMatches && beerNameClose(tap.beer, beers.items[ind].beer.beer_name)) {
+						closeMatches.push(ind);
+					}
+				}
+				if (closeMatches.length === 1) matchedIndex = closeMatches[0];
 			}
 			if (matchedIndex >= 0) {
 				beer = beers.items[matchedIndex].beer;
