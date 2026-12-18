@@ -96,27 +96,27 @@ body {
 
 .screen-copy {
 	min-width: 0;
-	/* Sit below the corner tap badge; wrap beer/brewery/style without ellipsis. */
-	padding-top: 1.8vh;
+	/* Sit below the tap badge; wrap beer/brewery/style without ellipsis. */
+	padding-top: 1.2vh;
 	overflow: visible;
 }
 
 .screen-card .tap {
 	position: absolute;
-	top: 0;
-	left: 0;
+	top: 0.25vh;
+	left: 0.2vw;
 	z-index: 2;
 	display: grid;
 	place-items: center;
-	min-width: 6.4vh;
-	height: 6.4vh;
-	padding: 0 0.7vh;
-	/* Flush into the card’s top-left corner. */
-	border-radius: 1.1vh 0 1.4vh 0;
+	min-width: 4.2vh;
+	height: 4.2vh;
+	padding: 0 0.45vh;
+	border-radius: 999px;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
+	box-shadow: 0 0 0 0.22vh var(--color-bg-mid);
 	font-family: var(--font-body);
-	font-size: 3.1vh;
+	font-size: 2vh;
 	font-weight: 700;
 	line-height: 1;
 }
@@ -213,10 +213,10 @@ body {
 	}
 
 	.screen-card .tap {
-		min-width: 52px;
-		height: 52px;
-		font-size: 28px;
-		border-radius: 1.1vh 0 14px 0;
+		min-width: 36px;
+		height: 36px;
+		font-size: 18px;
+		border-radius: 999px;
 	}
 
 	.screen-card h2 {
