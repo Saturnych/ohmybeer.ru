@@ -154,12 +154,13 @@ Workflows в `.github/workflows/`:
 
 - Шрифты self-hosted: `static/fonts/` + `src/styles/fonts.css` (Playfair Display, Source Sans 3, кириллица + latin). Не возвращать blocking Google Fonts.
 - В `fonts.css` нет `latin-ext` `@font-face` — иначе редкие диакритики (например Š) тянут ~30 KiB в critical path; glyph уходит в system fallback.
-- `font-display: optional` + preload критичных woff2 в `Layout.astro` — меньше CLS и короче critical path (HTML→CSS→fonts).
+- `font-display: optional` + preload критичных woff2 в `Layout.astro` — меньше CLS и короче critical path (HTML→CSS→fonts). В preload входят `playfair-display-400-latin`, `source-sans-3-700-cyrillic` и `source-sans-3-700-latin`: их использует первый экран.
 - `build.inlineStylesheets: 'always'` — мелкий CSS инлайнится, без render-blocking `/_astro/*.css`.
 - Бейджи: тёмный текст на `--color-okay` / `--color-accent` / primary (WCAG AA); не возвращать cream-on-green/terracotta.
-- Логотип: WebP (`logo.webp`, `logo@2x.webp`) + PNG fallback в `Header.astro`.
+- Логотип: WebP `srcset` 384w / 665w / 768w + PNG fallback в `Header.astro`. Не возвращать один только `1x`/`2x`: на мобильном PageSpeed логотип рисуется около 665px и качал лишний `logo@2x.webp`.
 - Favicon links в Layout: ico, 32px, apple-touch 180, manifest — не раздувать.
 - Metrika: `webvisor: false`; загрузка после idle/`load`, чтобы не конкурировать с LCP. TTL кеша Metrika задаёт Яндекс — из репо не меняется.
+- Карта на главной: iframe Яндекса без `src`, пока посетитель не нажмёт «Показать карту». Не возвращать автозагрузку `map-widget` — она ставит сторонние cookie и тянет неиспользуемый CSS и JS виджета.
 - Кеш: GitHub Pages жёстко отдаёт `Cache-Control: max-age=600` на всё; `_headers` не поддерживается. Долгий кеш `/fonts/*` и `/assets/*` — только CDN поверх (Cloudflare Cache Rules). Без оранжевого облака insight «efficient cache lifetimes» для своих файлов останется.
 
 При фронтенд-дизайне с нуля — соблюдать user rules по композиции; на этом сайте сохранять текущий vintage/industrial язык (`global.css`).
