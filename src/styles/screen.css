@@ -48,27 +48,28 @@ body {
 }
 
 .screen-card {
+	position: relative;
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
-	column-gap: 0.7vw;
+	column-gap: 0.45vw;
 	min-height: 0;
 	overflow: hidden;
 	background: var(--color-bg-mid);
 	border-radius: 1.1vh;
-	padding: 0.5vh 0.7vw;
+	padding: 0.55vh 0.7vw;
 }
 
 .screen-label-slot {
 	position: relative;
-	width: 6.2vh;
-	height: 6.2vh;
+	width: 5.2vh;
+	height: 5.2vh;
 	flex-shrink: 0;
 }
 
 .screen-label {
-	width: 6.2vh;
-	height: 6.2vh;
+	width: 5.2vh;
+	height: 5.2vh;
 	border-radius: 1vh;
 	object-fit: cover;
 	background: #3a3a36;
@@ -89,28 +90,39 @@ body {
 
 .screen-copy {
 	min-width: 0;
+	overflow: hidden;
 }
 
 .screen-card .tap {
-	display: inline-grid;
+	position: absolute;
+	top: 0.35vh;
+	left: 0.3vw;
+	z-index: 2;
+	display: grid;
 	place-items: center;
-	min-width: 2.3vh;
-	height: 2.3vh;
-	padding: 0 0.4vh;
-	border-radius: 50%;
+	min-width: 4.6vh;
+	height: 4.6vh;
+	padding: 0 0.55vh;
+	border-radius: 999px;
 	background: var(--color-primary);
 	color: var(--color-bg-deep);
-	font-size: 1.25vh;
-	margin-right: 0.35vw;
-	vertical-align: 0.15em;
+	box-shadow: 0 0 0 0.28vh var(--color-bg-mid);
+	font-family: var(--font-body);
+	font-size: 2.2vh;
+	font-weight: 700;
+	line-height: 1;
 }
 
 .screen-card h2 {
 	margin: 0;
-	font-family: var(--font-heading);
-	font-size: clamp(14px, 1.7vh, 28px);
+	font-family: var(--font-body);
+	font-size: clamp(18px, 2.15vh, 32px);
 	font-weight: 700;
 	line-height: 1.15;
+	letter-spacing: 0.01em;
+	width: 100%;
+	overflow-wrap: normal;
+	word-break: normal;
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
@@ -162,8 +174,14 @@ body {
 		grid-auto-rows: minmax(16vh, auto);
 	}
 
+	.screen-card .tap {
+		min-width: 40px;
+		height: 40px;
+		font-size: 20px;
+	}
+
 	.screen-card h2 {
-		font-size: 16px;
+		font-size: 20px;
 	}
 
 	.screen-price {
