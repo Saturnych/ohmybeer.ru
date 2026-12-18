@@ -148,11 +148,11 @@ body {
 }
 
 .screen-beer-rest {
-	/* Hop / variant list after the colon — stays smaller than the base name. */
-	font-size: 0.62em;
+	/* Hop / variant list after the colon — a bit smaller than the base name. */
+	font-size: 0.82em;
 	font-weight: 600;
-	letter-spacing: 0.015em;
-	color: #d2cec4;
+	letter-spacing: 0.01em;
+	color: #e4e0d6;
 }
 
 .screen-brewery {
