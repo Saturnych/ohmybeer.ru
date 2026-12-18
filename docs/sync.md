@@ -1,0 +1,54 @@
+# Sync кранов
+
+## Зачем
+
+Обновляет актуальный список разливных кранов и связанные данные Untappd **отдельным** процессом от сборки сайта.
+
+```bash
+yarn sync   # tsx scripts/sync-taps.ts
+```
+
+## Пайплайн
+
+```text
+1. HTML прайса (PRIVATE_PRICE_URL) → cheerio / price.ts
+2. Обогащение Untappd / локальный beers_hash (search.ts)
+3. Запись search.json
+4. Цены из Excel (price-match.ts, normalizeLabel Map — не micromatch)
+5. Запись taps.json (+ updatedAt, Москва ISO +03:00)
+```
+
+## Коды выхода
+
+| Ситуация | Код | Файлы |
+| -------- | --- | ----- |
+| Нет `PRIVATE_PRICE_URL` | 0 | не трогает |
+| URL есть, кранов 0 | 1 | не трогает (**никогда** не писать пустой taps.json) |
+| Успех | 0 | пишет JSON |
+
+## Цена на сайте
+
+Отображаемая цена и цена в фиде: `Math.round(price / 2)` (полпорции).  
+Реализация: `src/lib/screen.ts`. **Не менять** без явной просьбы владельца.
+
+## Дата обновления
+
+- Sync штампует `updatedAt` как Moscow ISO (`+03:00`).
+- UI: `formatTapUpdatedAt` (`src/lib/utils.ts`) — стиль gainup, без запятой.
+
+## Матчинг
+
+| Задача | Модуль | Метод |
+| ------ | ------ | ----- |
+| Excel → цена | `price-match.ts` | нормализованная строка / Map |
+| Untappd search | `search.ts` | micromatch допустим |
+| Кран по slug | `taps.ts` → `tapsByBeerSlug()` | мемоизированная Map |
+
+## Env при запуске
+
+См. [environment.md](./environment.md). Локально: `.env.local` → `.env`; shell не перезаписывается. Печать статуса ключей без значений.
+
+## CI
+
+После sync в master/cron: job `notify-omb` (пинг omb.su), затем `deploy`.  
+Notify **не** внутри `sync-taps.yml`. Подробнее: [ci-cd.md](./ci-cd.md).
