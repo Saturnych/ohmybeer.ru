@@ -135,9 +135,12 @@ Workflows в `.github/workflows/`:
 ## UI / ассеты
 
 - Шрифты self-hosted: `static/fonts/` + `src/styles/fonts.css` (Playfair Display, Source Sans 3, кириллица). Не возвращать blocking Google Fonts.
+- `font-display: optional` + preload критичных woff2 в `Layout.astro` — меньше CLS и короче critical path (HTML→CSS→fonts).
+- `build.inlineStylesheets: 'always'` — мелкий CSS инлайнится, без render-blocking `/_astro/*.css`.
 - Логотип: WebP (`logo.webp`, `logo@2x.webp`) + PNG fallback в `Header.astro`.
 - Favicon links в Layout: ico, 32px, apple-touch 180, manifest — не раздувать.
-- Metrika: `webvisor: false` в `Metrika.astro`.
+- Metrika: `webvisor: false`; загрузка после idle/`load`, чтобы не конкурировать с LCP.
+- Кеш: GitHub Pages жёстко отдаёт `Cache-Control: max-age=600` на всё; заголовки не настраиваются. Долгий кеш шрифтов/ассетов — только через CDN поверх (например Cloudflare Cache Rules). TTL Metrika контролирует Яндекс.
 
 При фронтенд-дизайне с нуля — соблюдать user rules по композиции; на этом сайте сохранять текущий vintage/industrial язык (`global.css`).
 

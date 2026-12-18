@@ -13,6 +13,8 @@ import siteData from '$/data/site.json';
 					class="header__logo-img"
 					width="384"
 					height="450"
+					fetchpriority="high"
+					decoding="async"
 				/>
 			</picture>
 		</a>
@@ -66,7 +68,9 @@ import siteData from '$/data/site.json';
 
 	.header__logo-img {
 		display: block;
+		width: min(100%, 384px);
 		height: auto;
+		aspect-ratio: 384 / 450;
 		max-width: 100%;
 	}
 
