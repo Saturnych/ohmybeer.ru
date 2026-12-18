@@ -14,6 +14,7 @@ const letter = beerName.slice(0, 1).toUpperCase() || '⟡';
 ---
 
 <article class="screen-card">
+	<span class="tap">{tap}</span>
 	<div class="screen-label-slot">
 		<div class="screen-label monogram" aria-hidden="true">
 			{letter}
@@ -23,10 +24,7 @@ const letter = beerName.slice(0, 1).toUpperCase() || '⟡';
 		) : null}
 	</div>
 	<div class="screen-copy">
-		<h2>
-			<span class="tap">{tap}</span>
-			{beerName}
-		</h2>
+		<h2>{beerName}</h2>
 		<p class="muted">{breweryName}</p>
 		{detail ? <p class="muted">{detail}</p> : null}
 	</div>
