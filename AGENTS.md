@@ -4,13 +4,13 @@
 
 **Пакет документации агентов (источник истины — этот файл):**
 
-| Файл | Для кого |
-| ---- | -------- |
-| `AGENTS.md` | Все агенты (полная карта) |
-| `CLAUDE.md` | Claude Code / совместимые агенты (краткий указатель) |
-| `.github/copilot-instructions.md` | GitHub Copilot |
-| `.cursor/rules/*.mdc` | Cursor (alwaysApply + globs) |
-| `static/llms.txt` | Публичный `/llms.txt` для агентов, читающих сайт |
+| Файл                              | Для кого                                             |
+| --------------------------------- | ---------------------------------------------------- |
+| `AGENTS.md`                       | Все агенты (полная карта)                            |
+| `CLAUDE.md`                       | Claude Code / совместимые агенты (краткий указатель) |
+| `.github/copilot-instructions.md` | GitHub Copilot                                       |
+| `.cursor/rules/*.mdc`             | Cursor (alwaysApply + globs)                         |
+| `static/llms.txt`                 | Публичный `/llms.txt` для агентов, читающих сайт     |
 
 Человекочитаемые гайды проекта: **[`docs/`](./docs/README.md)** (архитектура, sync, CI, frontend, …). При смене контрактов обновлять и `docs/`, и этот файл.
 
@@ -69,7 +69,7 @@ yarn test                # Playwright
 
 `src/data/site.json` — название, адрес, часы, соцсети, Metrika ID, SEO. Менять осознанно.
 
-Excel прайса: `src/data/rozliv.xlsx` / `rozliv.xls` (коммитятся).
+Цены при sync: сначала Supabase `omb_price_book` (slug бара этого сайта), если нет строки — Excel `src/data/rozliv.xlsx` / `rozliv.xls` (коммитятся).
 
 Кэш матчинга Untappd: `src/data/beers_hash/*.json` — sync дописывает новые файлы, не удалять пачкой без причины.
 
@@ -84,7 +84,7 @@ yarn sync  →  scripts/sync-taps.ts (tsx)
   1. HTML прайса (PRIVATE_PRICE_URL)
   2. обогащение Untappd / локальный beers_hash
   3. запись search.json
-  4. цены из Excel (normalizeLabel Map, не micromatch)
+  4. цены: БД omb_price_book (slug бара), иначе Excel (normalizeLabel Map, не micromatch)
   5. запись taps.json
 ```
 
@@ -114,6 +114,7 @@ Node-скрипты, импортирующие `src/lib/*`, должны исп
 | `PRIVATE_PRICE_TITLE` | e2e                                 |
 | `PUBLIC_UNTAPPD_*`    | sync + страница `/untappd` на билде |
 | `PRIVATE_UNTAPPD_*`   | sync (API)                          |
+| `PRIVATE_SUPABASE_*`  | sync: книга цен `omb_price_book`    |
 | `PUBLIC_APP_*`        | билд (мета/сайт)                    |
 
 В Actions секреты не логировать. В коммиты не класть `.env`, токены, URL прайса из секретов.
@@ -174,7 +175,7 @@ Workflows в `.github/workflows/`:
 2. Не затирать `taps.json` пустым ответом прайса.
 3. Не коммитить секреты; не печатать значения секретов в логи/PR.
 4. Цену `/ 2` не «чинить» как баг.
-5. Excel-матчинг — через `price-match.ts` (нормализованная строка), micromatch оставить для Untappd search.
+5. Цены: сначала `omb_price_book`, иначе Excel через `price-match.ts` (нормализованная строка). Micromatch оставить для Untappd search.
 6. CI менять осторожно: sync и deploy — разные reusable workflows; retry — отдельный `workflow_run`.
 7. Предпочитать маленькие PR; ветки `cursor/<name>-…` если так заведено у агента.
 8. После правок sync/CI: прогнать `yarn run check`, при возможности `env -u PRIVATE_PRICE_URL yarn build` (должен собраться из JSON).
@@ -186,7 +187,8 @@ Workflows в `.github/workflows/`:
 ```text
 scripts/sync-taps.ts          оркестрация sync
 src/lib/price.ts              HTML прайса
-src/lib/price-match.ts        Excel → цена
+src/lib/price-book.ts         Supabase omb_price_book
+src/lib/price-match.ts        матчинг цен (БД + Excel fallback)
 src/lib/search.ts             Untappd / hash cache
 src/lib/taps.ts               Map beer_slug → tap
 src/lib/runtime-env.ts        env для Astro + Node
