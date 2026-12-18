@@ -9,7 +9,7 @@
 | [environment.md](./environment.md)             | Переменные окружения и секреты  |
 | [sync.md](./sync.md)                           | Обновление кранов (`yarn sync`) |
 | [data-model.md](./data-model.md)               | JSON, content collections, цены |
-| [ci-cd.md](./ci-cd.md)                         | GitHub Actions и деплой Pages   |
+| [ci-cd.md](./ci-cd.md)                         | GitHub Actions, внешний `sync-deploy` и деплой Pages |
 | [frontend.md](./frontend.md)                   | UI, шрифты, a11y, перф          |
 | [tv-display.md](./tv-display.md)               | Экран `/tv/` для телевизора     |
 | [feeds.md](./feeds.md)                         | YML-фид и `/llms.txt`           |

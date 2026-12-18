@@ -8,6 +8,7 @@ alwaysApply: false
 # CI / Pages
 
 - Master/cron pipeline: **`sync` → `notify-omb` → `deploy`**.
+- External refresh: `repository_dispatch` type `sync-deploy` starts `ci-cron.yml` (same pipeline; deploy only after a successful sync).
 - `sync-taps.yml`: yarn sync + commit only — **no** omb.su call here.
 - `notify-omb.yml`: GET update URL; require JSON `ok: true`; up to 3 attempts (`nick-fields/retry`). URL from `vars.OMB_UPDATE_URL` or `https://omb.su/${PUBLIC_APP_NAME}/update` (do not hardcode the app slug — secret scanners).
 - Deploy must not be blocked by a failed notify (`always()` + sync result guards in callers).

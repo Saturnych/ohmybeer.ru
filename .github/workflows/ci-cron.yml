@@ -8,6 +8,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+  # External callers POST /repos/{owner}/{repo}/dispatches with this event.
+  # GitHub reads this workflow from the default branch (master).
+  repository_dispatch:
+    types: [sync-deploy]
+
 # contents: write is required so this workflow can commit refreshed tap data.
 # A GITHUB_TOKEN push does not retrigger the master workflow, so deploy runs here.
 permissions:
