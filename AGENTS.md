@@ -123,8 +123,8 @@ Workflows в `.github/workflows/`:
 1. **Build не получает** `PRIVATE_PRICE_*` и private Untappd — только PUBLIC_* для OAuth-страницы.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`).
 3. GITHUB_TOKEN push **не** триггерит новый master workflow → cron сам деплоит после sync.
-4. Concurrency group `pages`, `cancel-in-progress: false`.
-5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml`, не длинные sleep-ретраи внутри job.
+4. Concurrency group `pages`, `cancel-in-progress: true` — новый push в `master` отменяет устаревшие прогоны в очереди.
+5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml`. Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
 6. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
 7. Планировщик GitHub **не гарантирует** точные каждые 3 часа — возможны задержки.
 

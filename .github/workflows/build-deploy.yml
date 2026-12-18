@@ -21,6 +21,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -62,6 +63,7 @@ jobs:
     outputs:
       status: ${{ job.status }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       # Keep a single deploy attempt here. Flaky Pages API failures are
       # handled by re-running the whole workflow once (see retry-failed-pages.yml).

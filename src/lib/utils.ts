@@ -32,7 +32,12 @@ export const axiosRequest = async (
 	eb?: Function,
 ): Promise<Record<string, any>> => {
 	try {
-		const axiosClient = axios.create({ baseURL, headers });
+		const axiosClient = axios.create({
+			baseURL,
+			headers,
+			// Avoid hanging CI forever when the price host stops responding.
+			timeout: 15_000,
+		});
 		axiosRetryConfig(axiosClient, retryConfig);
 		const config = params ? { params } : undefined;
 		const request =
