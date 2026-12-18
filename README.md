@@ -10,11 +10,11 @@ yarn dev           # http://localhost:3333
 yarn build         # только рендер из committed JSON
 ```
 
-`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса; цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master`, cron и внешнее событие `sync-deploy` гоняют sync → notify-omb → deploy.
+`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса; цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` и cron гоняют sync → notify-omb → deploy. Внешнее событие `sync-deploy` делает sync и deploy и не пингует omb.su.
 
 ## Внешний запуск sync и deploy
 
-Workflow [`.github/workflows/ci-cron.yml`](./.github/workflows/ci-cron.yml) слушает `repository_dispatch` с типом `sync-deploy`. Этот запрос запускает тот же пайплайн, что и cron: сначала sync кранов, затем уведомление omb.su, затем деплой на GitHub Pages. Если sync падает, deploy не стартует.
+Workflow [`.github/workflows/ci-cron.yml`](./.github/workflows/ci-cron.yml) слушает `repository_dispatch` с типом `sync-deploy`. Этот запрос обновляет краны и деплоит GitHub Pages. Уведомление omb.su в этом прогоне не вызывается, чтобы внешняя сторона не запустила тот же workflow повторно. Cron и ручной запуск по-прежнему пингуют omb.su после успешного sync. Если sync падает, deploy не стартует.
 
 Запрос можно отправить с любой машины, у которой есть токен GitHub с правом Contents: write. Токен в репозиторий не кладётся. `GITHUB_REPOSITORY` — это `владелец/имя` репозитория.
 
