@@ -27,6 +27,8 @@ jobs:
       - name: Re-run failed jobs once
         env:
           GH_TOKEN: ${{ github.token }}
+          # This job does not check out the repo, so gh cannot infer it from git.
+          GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           WORKFLOW: ${{ github.event.workflow_run.name }}

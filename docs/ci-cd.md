@@ -56,7 +56,7 @@ curl -X POST \
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
-| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` → `gh run rerun --failed` один раз |
+| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` → `gh run rerun --failed` один раз. Job без checkout, поэтому задаёт `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы

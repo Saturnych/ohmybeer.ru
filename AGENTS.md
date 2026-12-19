@@ -130,7 +130,7 @@ Workflows в `.github/workflows/`:
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
-| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз |
+| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз; job без checkout, нужен `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect`                                          |
 
 Важные нюансы:
