@@ -130,7 +130,7 @@ Workflows в `.github/workflows/`:
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
-| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` → `gh run rerun --failed` один раз; job без checkout, нужен `GH_REPO` |
+| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` удаляет артефакты `github-pages` этого прогона и один раз делает `gh run rerun` целиком; job без checkout, нужен `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect`                                          |
 
 Важные нюансы:
@@ -139,7 +139,7 @@ Workflows в `.github/workflows/`:
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`).
 3. GITHUB_TOKEN push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true` — новый push в `master` отменяет устаревшие прогоны в очереди.
-5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml`. Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
+5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
 6. Pipeline jobs по порядку: `sync` → `notify-omb` → `deploy`. Падение notify не красит sync и не блокирует deploy. На `repository_dispatch` `notify-omb` пропускается.
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток). Внешний `sync-deploy` этот GET не делает.
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.

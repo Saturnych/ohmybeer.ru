@@ -24,7 +24,7 @@ jobs:
       github.event.workflow_run.run_attempt < 2
     runs-on: ubuntu-latest
     steps:
-      - name: Re-run failed jobs once
+      - name: Re-run the workflow once
         env:
           GH_TOKEN: ${{ github.token }}
           # This job does not check out the repo, so gh cannot infer it from git.
@@ -33,6 +33,29 @@ jobs:
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           WORKFLOW: ${{ github.event.workflow_run.name }}
         run: |
+          set -euo pipefail
           echo "Workflow \"$WORKFLOW\" failed on attempt $ATTEMPT (run $RUN_ID)"
-          echo "Re-running failed jobs once"
-          gh run rerun "$RUN_ID" --failed
+
+          # A failed run can already hold a github-pages artifact: master still
+          # deploys when sync fails, and a deploy failure can happen after the
+          # upload. The rerun builds again and uploads a second artifact with the
+          # same name. deploy-pages then fails with "Multiple artifacts named
+          # github-pages". Remove the leftovers first.
+          #
+          # Rerun the whole workflow, not only the failed jobs. Deploy depends on
+          # sync, so a sync retry rebuilds and uploads again. Deleting the
+          # artifact and re-running only a failed deploy job would leave that job
+          # with nothing to publish.
+          artifact_ids="$(gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/artifacts?per_page=100" --jq '.artifacts[] | select(.name == "github-pages") | .id')"
+          if [ -n "$artifact_ids" ]; then
+            while IFS= read -r artifact_id; do
+              [ -n "$artifact_id" ] || continue
+              echo "Deleting leftover github-pages artifact $artifact_id"
+              gh api --method DELETE "repos/${GH_REPO}/actions/artifacts/${artifact_id}"
+            done <<< "$artifact_ids"
+          else
+            echo "No github-pages artifact to delete"
+          fi
+
+          echo "Re-running the workflow once"
+          gh run rerun "$RUN_ID"
