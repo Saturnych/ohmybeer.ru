@@ -56,7 +56,7 @@ curl -X POST \
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
-| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` → `gh run rerun --failed` один раз. Job без checkout, поэтому задаёт `GH_REPO` |
+| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` удаляет артефакты `github-pages` этого прогона и один раз делает `gh run rerun` целиком. Job без checkout, поэтому задаёт `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы
@@ -68,8 +68,9 @@ curl -X POST \
 5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
-8. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
-9. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
+8. Повтор упавшего cron/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. Иначе повторная сборка кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт.
+9. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
+10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
 
 ## Ветки
 
