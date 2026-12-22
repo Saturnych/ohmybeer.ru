@@ -20,6 +20,12 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # A re-run checks out the original SHA. Sync has to commit on the
+          # current master tip, otherwise the push is rejected after an earlier
+          # attempt already published a tap-list commit.
+          ref: ${{ github.ref_name == 'master' && 'master' || github.sha }}
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -71,6 +77,10 @@ jobs:
             echo "Tap data unchanged"
           else
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update tap list"
-            git push origin master
+            if ! git push origin HEAD:master; then
+              echo "master moved during sync, rebasing the tap commit"
+              git pull --rebase origin master
+              git push origin HEAD:master
+            fi
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

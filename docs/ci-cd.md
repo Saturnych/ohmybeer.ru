@@ -62,7 +62,7 @@ curl -X POST \
 ## Важные нюансы
 
 1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY`) для книги цен.
-2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor).
+2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor). На `master` sync checkout берёт текущий tip, а не SHA исходного прогона: повторный запуск иначе пушит поверх устаревшей истории и получает `rejected`. Если `master` сдвинулся уже во время job, коммит rebase’ится и пушится ещё раз.
 3. `GITHUB_TOKEN` push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true`.
 5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.

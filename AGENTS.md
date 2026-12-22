@@ -136,7 +136,7 @@ Workflows в `.github/workflows/`:
 Важные нюансы:
 
 1. **Build не получает** `PRIVATE_PRICE_*` и private Untappd — только PUBLIC_* для OAuth-страницы.
-2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`).
+2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`). На `master` sync делает checkout текущего tip и при отказе push rebase’ит коммит кранов: повтор workflow со старого SHA иначе падает на `git push`.
 3. GITHUB_TOKEN push **не** триггерит новый master workflow → cron сам деплоит после sync.
 4. Concurrency group `pages`, `cancel-in-progress: true` — новый push в `master` отменяет устаревшие прогоны в очереди.
 5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
