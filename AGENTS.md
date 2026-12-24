@@ -168,6 +168,7 @@ Workflows в `.github/workflows/`:
 ## Тесты
 
 - Playwright: `test/e2e/main.test.ts` — проверка внешней price page (нужны env).
+- `yarn test:ci` / `node --test test/ci/*.test.mjs` — контракты workflow без секретов. На PR и push в `master` их запускает `ci-checks.yml`.
 - `yarn run check` перед PR при изменениях TS/Astro.
 - Не коммитить `dist/`, `node_modules/`, `.astro/`.
 

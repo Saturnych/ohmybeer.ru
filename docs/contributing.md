@@ -21,6 +21,7 @@
 ## Перед PR
 
 ```bash
+yarn test:ci
 yarn run check
 env -u PRIVATE_PRICE_URL yarn build   # по возможности
 ```

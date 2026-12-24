@@ -31,6 +31,7 @@
 		"astro": "astro",
 		"format": "prettier . --write",
 		"check": "tsc --noEmit",
+		"test:ci": "node --test test/ci/*.test.mjs",
 		"playwright": "playwright install",
 		"test": "playwright test"
 	},

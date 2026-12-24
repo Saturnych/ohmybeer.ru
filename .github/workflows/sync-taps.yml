@@ -79,7 +79,8 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update tap list"
             if ! git push origin HEAD:master; then
               echo "master moved during sync, rebasing the tap commit"
-              git pull --rebase origin master
+              # Rebase writes a new commit, and the runner has no git identity.
+              git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' pull --rebase origin master
               git push origin HEAD:master
             fi
           fi

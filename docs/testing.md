@@ -1,5 +1,15 @@
 # Тесты и проверки
 
+## CI-контракты
+
+```bash
+yarn test:ci
+# или
+node --test test/ci/*.test.mjs
+```
+
+Без секретов и браузера. Проверяет workflow sync/retry: checkout текущего `master`, rebase при отказе push, удаление артефактов `github-pages`, повтор всего прогона и пропуск, если уже есть более новый cron/master. На pull request и push в `master` это гоняет `ci-checks.yml`.
+
 ## Typecheck
 
 ```bash

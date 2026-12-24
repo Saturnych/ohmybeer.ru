@@ -57,6 +57,7 @@ curl -X POST \
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
 | `retry-failed-pages.yml`            | при failure и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Если уже есть более новый прогон cron/master, повтор пропускает. Job без checkout, поэтому задаёт `GH_REPO` |
+| `ci-checks.yml`                     | `node --test test/ci/*.test.mjs` на pull request и push в `master` |
 | `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы
