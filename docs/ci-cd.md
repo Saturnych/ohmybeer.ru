@@ -1,10 +1,15 @@
 # CI/CD и GitHub Pages
 
-## Пайплайн (master / cron)
+## Пайплайн
 
-```text
-sync  →  notify-omb  →  deploy
-```
+Push в `master` по-прежнему делает sync, notify и deploy.
+
+Расписание разделено на два cron:
+
+1. **Каждые 30 минут** — `ci-cron.yml` проверяет прайс и коммитит `src/data`, если есть diff. Deploy в этом прогоне нет. Упавший sync повторяется до трёх раз. Если после повторов sync так и не прошёл, это не останавливает публикацию: сайт собирается из последнего закоммиченного JSON.
+2. **Каждые 2 часа** — `ci-build.yml` собирает текущий `master` и публикует GitHub Pages, без sync. После успешного deploy вызывается `notify-omb`.
+
+Шаги:
 
 1. **sync** — `yarn sync`, коммит `src/data` при diff (`sync-taps.yml`)
 2. **notify-omb** — GET update URL omb.su, JSON `ok: true`, до 3 попыток (`notify-omb.yml`)
@@ -29,7 +34,7 @@ repository_dispatch:
 2. `notify-omb` не вызывается: GET на omb.su `…/update` из этого прогона мог бы снова запустить `sync-deploy` и зациклить обновление.
 3. `deploy` собирает сайт из закоммиченного JSON и публикует GitHub Pages.
 
-Cron и ручной `workflow_dispatch` этого же файла после успешного sync по-прежнему вызывают `notify-omb`. Deploy ждёт успешный sync и не ждёт ping omb.su. Прогон идёт с `master`: sync коммитит только туда.
+Ручной `workflow_dispatch` файла `ci-cron.yml` после успешного sync вызывает `notify-omb` и деплоит. Расписание этого файла только синхронизирует краны. Прогон идёт с `master`: sync коммитит только туда.
 
 Вызов:
 
@@ -52,11 +57,12 @@ curl -X POST \
 | Файл                                | Роль                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual                                           |
-| `ci-cron.yml`                       | cron `0 */3 * * *` (UTC) / manual / внешний `sync-deploy`          |
+| `ci-cron.yml`                       | cron `*/30 * * * *` (UTC): только sync. Manual и `sync-deploy` ещё деплоят |
+| `ci-build.yml`                      | cron `0 */2 * * *` (UTC) / manual: build текущего `master`, затем notify |
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
-| `retry-failed-pages.yml`            | при failure и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Если уже есть более новый прогон cron/master, повтор пропускает. Job без checkout, поэтому задаёт `GH_REPO` |
+| `retry-failed-pages.yml`            | при failure sync/build/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Более новый sync не отменяет повтор deploy, и наоборот. Job без checkout, поэтому задаёт `GH_REPO` |
 | `ci-checks.yml`                     | `node --test test/ci/*.test.mjs` на pull request и push в `master` |
 | `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
@@ -64,14 +70,14 @@ curl -X POST \
 
 1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY`) для книги цен.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor). На `master` sync checkout берёт текущий tip, а не SHA исходного прогона: повторный запуск иначе пушит поверх устаревшей истории и получает `rejected`. Если `master` сдвинулся уже во время job, коммит rebase’ится и пушится ещё раз.
-3. `GITHUB_TOKEN` push **не** триггерит новый master workflow → cron сам деплоит после sync.
-4. Concurrency group `pages`, `cancel-in-progress: true`.
+3. `GITHUB_TOKEN` push **не** триггерит новый master workflow. Закоммиченные краны публикует cron сборки раз в 2 часа.
+4. Deploy использует concurrency group `pages`, `cancel-in-progress: true`. Расписание sync использует группу `sync-taps`, чтобы не отменять публикацию.
 5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
-7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У cron при падении sync деплой не стартует.
-8. Повтор упавшего cron/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. Иначе повторная сборка кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт.
-9. Планировщик GitHub **не гарантирует** точные каждые 3 часа.
-10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У cron и у `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
+7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У расписания sync deploy нет. У manual и `sync-deploy` при падении sync deploy не стартует.
+8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. Иначе повторная сборка кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт.
+9. Планировщик GitHub **не гарантирует** точные полчаса и два часа.
+10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
 
 ## Ветки
 

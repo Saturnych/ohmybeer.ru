@@ -1,0 +1,34 @@
+name: Cron GH Pages build
+
+on:
+  schedule:
+    # UTC. Every 2 hours, independent of the tap sync.
+    - cron: '0 */2 * * *'
+
+  workflow_dispatch:
+
+# Build reads committed JSON only. It does not sync taps or need repo secrets.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Share the Pages lock with master and with manual or external sync deploys.
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/build-deploy.yml
+    secrets: inherit
+    with:
+      # Check out the current master tip so a tap commit from the sync cron
+      # is included even if this run started on an older SHA.
+      ref: master
+
+  notify-omb:
+    needs: deploy
+    # omb.su reads the published site, so ping it after this build is live.
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    uses: ./.github/workflows/notify-omb.yml
