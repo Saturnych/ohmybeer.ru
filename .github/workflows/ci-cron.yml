@@ -1,11 +1,12 @@
-name: Cron GH Pages workflow
+name: Cron tap sync
 
 on:
   schedule:
-    # UTC. GitHub can delay schedules under load; keep the interval explicit.
-    - cron: '0 * * * *'
+    # UTC. Every 30 minutes. GitHub can delay schedules under load.
+    - cron: '*/30 * * * *'
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Manual sync. A manual run also deploys, so the refreshed taps are published
+  # without waiting for the two-hour build.
   workflow_dispatch:
 
   # External callers POST /repos/{owner}/{repo}/dispatches with this event.
@@ -16,15 +17,16 @@ on:
     types: [sync-deploy]
 
 # contents: write is required so this workflow can commit refreshed tap data.
-# A GITHUB_TOKEN push does not retrigger the master workflow, so deploy runs here.
+# Scheduled runs only sync. The site is published by the separate build cron.
 permissions:
   contents: write
   pages: write
   id-token: write
 
-# Share the Pages lock with master. A newer master push may cancel this run.
+# A scheduled sync must not cancel a Pages deploy. Manual and external runs
+# deploy, so they share the Pages lock with master and the build cron.
 concurrency:
-  group: 'pages'
+  group: ${{ github.event_name == 'schedule' && 'sync-taps' || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -34,15 +36,17 @@ jobs:
 
   notify-omb:
     needs: sync
-    # repository_dispatch is an outside refresh. Pinging omb.su from that
-    # run can start this workflow again, so the ping stays on cron and manual.
-    if: ${{ !cancelled() && needs.sync.result == 'success' && github.event_name != 'repository_dispatch' }}
+    # The scheduled sync does not publish, and repository_dispatch is an
+    # outside refresh. Pinging omb.su from that run can start this workflow
+    # again. The two-hour build notifies after the site is published.
+    if: ${{ !cancelled() && needs.sync.result == 'success' && github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/notify-omb.yml
 
   deploy:
     needs: [sync, notify-omb]
-    # Publish after a successful sync even if notify-omb fails or is skipped.
-    if: ${{ always() && !cancelled() && needs.sync.result == 'success' }}
+    # Schedule stops after sync. Manual and external runs publish after a
+    # successful sync, even if notify-omb fails or is skipped.
+    if: ${{ always() && !cancelled() && github.event_name != 'schedule' && needs.sync.result == 'success' }}
     uses: ./.github/workflows/build-deploy.yml
     secrets: inherit
     with:

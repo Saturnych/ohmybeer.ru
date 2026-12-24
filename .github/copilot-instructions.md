@@ -9,7 +9,7 @@ Follow **[`AGENTS.md`](../AGENTS.md)** at the repository root for architecture, 
 - **`yarn build` / page frontmatter:** read committed JSON only — never fetch the price page or Untappd at build/render time.
 - **`yarn sync`** (`scripts/sync-taps.ts`) refreshes `src/data/taps.json` / `search.json` (and beer/brewery caches when needed).
 - UI price and feed price: **`Math.round(price / 2)`** — do not change without an explicit request.
-- CI jobs (master/cron): **`sync` → `notify-omb` → `deploy`**. Keep notify in `notify-omb.yml`, not inside `sync-taps.yml`. External `repository_dispatch` `sync-deploy` skips `notify-omb`.
+- Master push: **`sync` → `notify-omb` → `deploy`**. Scheduled sync every 30 minutes does not deploy. Scheduled build every 2 hours publishes committed JSON, then notifies. Keep notify in `notify-omb.yml`, not inside `sync-taps.yml`. External `repository_dispatch` `sync-deploy` skips `notify-omb`.
 - Do not commit secrets, tokens, or private price URLs. Do not log secret values.
 - Tap prices: look up Supabase `omb_price_book` for this bar's venue slug first; if not found, use Excel via `src/lib/price-match.ts` (`normalizeLabel` Map). Micromatch is for Untappd search matching only.
 - Self-hosted fonts in `static/fonts/` + `src/styles/fonts.css`; no Google Fonts. No `latin-ext` `@font-face` (critical-path cost).

@@ -6,6 +6,7 @@ const retry = readRepoFile('.github/workflows/retry-failed-pages.yml');
 const sync = readRepoFile('.github/workflows/sync-taps.yml');
 const master = readRepoFile('.github/workflows/ci-master.yml');
 const cron = readRepoFile('.github/workflows/ci-cron.yml');
+const pagesBuild = readRepoFile('.github/workflows/ci-build.yml');
 const build = readRepoFile('.github/workflows/build-deploy.yml');
 const e2e = readRepoFile('.github/test/e2e-tests.yml');
 
@@ -15,7 +16,10 @@ test('retry workflow reruns a failed Pages run up to three times', () => {
 	assert.match(retry, /GH_REPO: \$\{\{ github\.repository \}\}/);
 	assert.match(retry, /actions: write/);
 
-	const script = workflowStepScript(retry, 'Re-run the workflow once');
+	const script = workflowStepScript(retry, 'Re-run the workflow');
+	assert.match(retry, /Cron tap sync/);
+	assert.match(retry, /Cron GH Pages build/);
+	assert.match(script, /Cron tap sync/);
 	assert.match(script, /sleep "\$\(\( \(ATTEMPT - 1\) \* 300 \)\)"/);
 	assert.match(script, /skipping the rerun/);
 	assert.match(script, /select\(\.name == "github-pages"\)/);
@@ -45,9 +49,21 @@ test('build and e2e take the Node version from .nvmrc', () => {
 	assert.doesNotMatch(build, /node-version: /);
 });
 
-test('master deploys after a failed sync, cron does not', () => {
+test('master deploys after a failed sync, scheduled sync does not deploy', () => {
 	assert.match(master, /needs\.sync\.result == 'success' \|\| needs\.sync\.result == 'failure'/);
+	assert.match(cron, /cron: '\*\/30 \* \* \* \*'/);
+	assert.match(cron, /github\.event_name != 'schedule'/);
 	assert.match(cron, /needs\.sync\.result == 'success'/);
 	assert.doesNotMatch(cron, /needs\.sync\.result == 'failure'/);
-	assert.match(cron, /github\.event_name != 'repository_dispatch'/);
+	assert.match(cron, /github\.event_name == 'workflow_dispatch'/);
+	assert.match(cron, /sync-taps/);
+	assert.match(cron, /github\.event_name == 'schedule' && 'sync-taps' \|\| 'pages'/);
+});
+
+test('build cron publishes master every two hours without syncing taps', () => {
+	assert.match(pagesBuild, /cron: '0 \*\/2 \* \* \*'/);
+	assert.match(pagesBuild, /ref: master/);
+	assert.doesNotMatch(pagesBuild, /sync-taps\.yml/);
+	assert.match(pagesBuild, /notify-omb\.yml/);
+	assert.match(pagesBuild, /group: 'pages'/);
 });

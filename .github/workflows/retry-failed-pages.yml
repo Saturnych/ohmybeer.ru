@@ -1,11 +1,14 @@
 name: Retry failed Pages workflow
 
 # GITHUB_TOKEN cannot start a new workflow_dispatch run, but it can re-run an
-# existing failed run. Listen for cron/master failures and retry once.
+# existing failed run. Listen for sync, build, and master failures.
+# A sync failure after the retries is acceptable: the next half-hour run
+# tries again, and the build cron still publishes the last committed taps.
 on:
   workflow_run:
     workflows:
-      - Cron GH Pages workflow
+      - Cron tap sync
+      - Cron GH Pages build
       - Master GH Pages workflow
     types:
       - completed
@@ -24,7 +27,7 @@ jobs:
       github.event.workflow_run.run_attempt < 4
     runs-on: ubuntu-latest
     steps:
-      - name: Re-run the workflow once
+      - name: Re-run the workflow
         env:
           GH_TOKEN: ${{ github.token }}
           # This job does not check out the repo, so gh cannot infer it from git.
@@ -40,9 +43,15 @@ jobs:
           # a new runner, so wait a little longer every time: 0, 5, 10 minutes.
           sleep "$(( (ATTEMPT - 1) * 300 ))"
 
-          # A newer cron/master run syncs by itself. Rerunning this one would
-          # cancel it and could publish an older commit.
-          latest="$(gh api "repos/${GH_REPO}/actions/runs?branch=master&per_page=50" --jq '[.workflow_runs[] | select(.name == "Cron GH Pages workflow" or .name == "Master GH Pages workflow") | .id] | max')"
+          # A newer run of the same job supersedes this one. A tap sync does
+          # not publish, so a newer sync must not skip a failed deploy, and a
+          # newer deploy must not skip a failed sync.
+          if [ "$WORKFLOW" = "Cron tap sync" ]; then
+            newer_filter='.name == "Cron tap sync"'
+          else
+            newer_filter='.name == "Cron GH Pages build" or .name == "Master GH Pages workflow"'
+          fi
+          latest="$(gh api "repos/${GH_REPO}/actions/runs?branch=master&per_page=50" --jq "[.workflow_runs[] | select(${newer_filter}) | .id] | max")"
           if [ "$latest" != "$RUN_ID" ]; then
             echo "Run $latest is newer, skipping the rerun"
             exit 0
@@ -69,5 +78,5 @@ jobs:
             echo "No github-pages artifact to delete"
           fi
 
-          echo "Re-running the workflow once"
+          echo "Re-running the workflow"
           gh run rerun "$RUN_ID"

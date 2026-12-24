@@ -6,10 +6,17 @@ import { readRepoFile, run, tempDir, workflowStepScript, writeExecutable } from 
 
 const script = workflowStepScript(
 	readRepoFile('.github/workflows/retry-failed-pages.yml'),
-	'Re-run the workflow once',
+	'Re-run the workflow',
 );
 
-function runRetry({ attempt = '1', runId = '100', latestId = '100', artifacts = [] } = {}) {
+function runRetry({
+	attempt = '1',
+	runId = '100',
+	latestId = '100',
+	workflow = 'Master GH Pages workflow',
+	latestName = workflow,
+	artifacts = [],
+} = {}) {
 	const dir = tempDir('retry-script-');
 	const bin = join(dir, 'bin');
 	mkdirSync(bin);
@@ -19,7 +26,8 @@ function runRetry({ attempt = '1', runId = '100', latestId = '100', artifacts = 
 	writeFileSync(sleepLog, '');
 	writeFileSync(join(dir, 'runs.json'), JSON.stringify({
 		workflow_runs: [
-			{ id: Number(latestId), name: 'Master GH Pages workflow' },
+			{ id: Number(latestId), name: latestName },
+			{ id: Number(runId), name: workflow },
 			{ id: 1, name: 'Retry failed Pages workflow' },
 		],
 	}));
@@ -77,7 +85,7 @@ fi
 			GH_REPO: 'example/bar-site',
 			RUN_ID: runId,
 			ATTEMPT: attempt,
-			WORKFLOW: 'Master GH Pages workflow',
+			WORKFLOW: workflow,
 		},
 	});
 	return {
@@ -112,4 +120,38 @@ test('retry skips when a newer cron or master run already exists', () => {
 	assert.match(result.stdout, /Run 200 is newer, skipping the rerun/);
 	assert.doesNotMatch(log, /DELETE/);
 	assert.doesNotMatch(log, /rerun /);
+});
+
+test('a newer tap sync does not skip a failed master deploy', () => {
+	const { result, log } = runRetry({
+		runId: '100',
+		latestId: '200',
+		workflow: 'Master GH Pages workflow',
+		latestName: 'Cron tap sync',
+	});
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.match(log, /rerun 100/);
+});
+
+test('a newer tap sync skips a failed tap sync retry', () => {
+	const { result, log } = runRetry({
+		runId: '100',
+		latestId: '200',
+		workflow: 'Cron tap sync',
+		latestName: 'Cron tap sync',
+	});
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.match(result.stdout, /Run 200 is newer, skipping the rerun/);
+	assert.doesNotMatch(log, /rerun /);
+});
+
+test('a newer master deploy does not skip a failed tap sync', () => {
+	const { result, log } = runRetry({
+		runId: '100',
+		latestId: '200',
+		workflow: 'Cron tap sync',
+		latestName: 'Master GH Pages workflow',
+	});
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.match(log, /rerun 100/);
 });
