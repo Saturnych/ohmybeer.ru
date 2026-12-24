@@ -15,5 +15,5 @@ alwaysApply: false
 - Skip re-sync on `github-actions[bot]` pushes in `ci-master.yml`.
 - Concurrency group `pages`, `cancel-in-progress: true`.
 - Build job gets PUBLIC_* only — not `PRIVATE_PRICE_*` / `PRIVATE_SUPABASE_*` / private Untappd.
-- `retry-failed-pages.yml`: on cron/master failure with `run_attempt < 2`, delete leftover `github-pages` artifacts for that run, then `gh run rerun` the whole run once. Do not use `--failed`: deploy depends on sync, a sync retry uploads a second `github-pages` artifact, and `deploy-pages` rejects a run that has two. The job has no checkout, so set `GH_REPO`.
+- `retry-failed-pages.yml`: on cron/master failure with `run_attempt < 4`, wait 0, 5 or 10 minutes (by attempt), skip if a newer cron/master run exists, delete leftover `github-pages` artifacts for that run, then `gh run rerun` the whole run (up to three reruns). Do not use `--failed`: deploy depends on sync, a sync retry uploads a second `github-pages` artifact, and `deploy-pages` rejects a run that has two. The job has no checkout, so set `GH_REPO`.
 - Sync job may read `PRIVATE_SUPABASE_SECRET_KEY` to price taps from `omb_price_book`.
