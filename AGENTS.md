@@ -130,7 +130,7 @@ Workflows в `.github/workflows/`:
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
-| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 2` удаляет артефакты `github-pages` этого прогона и один раз делает `gh run rerun` целиком; job без checkout, нужен `GH_REPO` |
+| `retry-failed-pages.yml`            | при failure cron/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком; если уже есть более новый прогон cron/master, повтор пропускает; job без checkout, нужен `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect`                                          |
 
 Важные нюансы:

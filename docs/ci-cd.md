@@ -56,7 +56,7 @@ curl -X POST \
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
-| `retry-failed-pages.yml`            | при failure и `run_attempt < 2` удаляет артефакты `github-pages` этого прогона и один раз делает `gh run rerun` целиком. Job без checkout, поэтому задаёт `GH_REPO` |
+| `retry-failed-pages.yml`            | при failure и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Если уже есть более новый прогон cron/master, повтор пропускает. Job без checkout, поэтому задаёт `GH_REPO` |
 | `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы
