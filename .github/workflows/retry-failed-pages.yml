@@ -21,7 +21,7 @@ jobs:
   rerun-failed:
     if: >
       github.event.workflow_run.conclusion == 'failure' &&
-      github.event.workflow_run.run_attempt < 2
+      github.event.workflow_run.run_attempt < 4
     runs-on: ubuntu-latest
     steps:
       - name: Re-run the workflow once
@@ -35,6 +35,18 @@ jobs:
         run: |
           set -euo pipefail
           echo "Workflow \"$WORKFLOW\" failed on attempt $ATTEMPT (run $RUN_ID)"
+
+          # The price host drops connections from some runners. Each rerun gets
+          # a new runner, so wait a little longer every time: 0, 5, 10 minutes.
+          sleep "$(( (ATTEMPT - 1) * 300 ))"
+
+          # A newer cron/master run syncs by itself. Rerunning this one would
+          # cancel it and could publish an older commit.
+          latest="$(gh api "repos/${GH_REPO}/actions/runs?branch=master&per_page=50" --jq '[.workflow_runs[] | select(.name == "Cron GH Pages workflow" or .name == "Master GH Pages workflow") | .id] | max')"
+          if [ "$latest" != "$RUN_ID" ]; then
+            echo "Run $latest is newer, skipping the rerun"
+            exit 0
+          fi
 
           # A failed run can already hold a github-pages artifact: master still
           # deploys when sync fails, and a deploy failure can happen after the
