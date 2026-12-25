@@ -14,6 +14,8 @@ yarn build         # только рендер из committed JSON
 
 ## Внешний запуск sync и deploy
 
+Таймер — задание `ohmybeer-sync-deploy` в Supabase, срабатывает в 07 и 37 минут каждого часа. Настройка, токен и проверка: [docs/ci-cd.md](./docs/ci-cd.md#таймер).
+
 Внешний таймер запускает [`.github/workflows/ci-sync.yml`](./.github/workflows/ci-sync.yml) через `workflow_dispatch` токеном с правом Actions: write:
 
 ```bash

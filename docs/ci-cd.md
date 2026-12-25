@@ -19,6 +19,36 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 
 Падение notify **не** красит sync и **не** блокирует уже идущий deploy.
 
+## Таймер
+
+Внешний таймер — задание `pg_cron` в Supabase, в том же проекте, где лежит книга цен `omb_price_book`.
+
+| Параметр   | Значение                                                            |
+| ---------- | ------------------------------------------------------------------- |
+| Задание    | `ohmybeer-sync-deploy`                                              |
+| Расписание | `7,37 * * * *` — в 07 и 37 минут каждого часа                       |
+| Запрос     | `pg_net`: `workflow_dispatch` для `ci-sync.yml` на `master`         |
+| Токен      | секрет Vault `ohmybeer_actions_token`, GitHub, право Actions: write |
+
+Проверить или выключить — в SQL Editor проекта:
+
+```sql
+-- последние срабатывания
+select start_time, status, return_message
+from cron.job_run_details order by start_time desc limit 10;
+
+-- ответы GitHub: 204 — запуск принят, 401 — токен истёк или отозван
+select created, status_code, error_msg
+from net._http_response order by created desc limit 10;
+
+-- выключить
+select cron.unschedule('ohmybeer-sync-deploy');
+```
+
+- Когда токен истечёт, краны перестанут обновляться. Новый токен записывается в тот же секрет Vault.
+- Если секрета нет, задание завершается без ошибки, но запрос не отправляет.
+- При переименовании `ci-sync.yml` нужно поменять URL и в задании.
+
 ## Внешний запуск
 
 Внешний таймер запускает [`ci-sync.yml`](../.github/workflows/ci-sync.yml) через `workflow_dispatch`. Токену хватает права Actions: write:
@@ -44,7 +74,7 @@ repository_dispatch:
 
 1. `sync` обновляет данные кранов и коммитит их в `master`, если есть diff.
 2. Если `updatedAt` прайса отличается от даты в `master`, job `start-build` запускает `ci-build.yml`: deploy, затем `notify-omb`. Он же сверяет дату с опубликованным `/taps/feed.xml`: если прошлая сборка не дошла до сайта, следующий sync запустит её снова.
-3. Если дата прежняя, публикации нет. Поэтому встречный `sync-deploy` от omb.su обновление не зациклит. Правки без новой даты (например, цены из Supabase) попадут в `master`, а на сайт — со следующей сборкой или push.
+3. Если дата прежняя и уже опубликована, публикации нет. Поэтому встречный `sync-deploy` от omb.su обновление не зациклит. Правки без новой даты (например, цены из Supabase) попадут в `master`, а на сайт — со следующей сборкой или push.
 
 Чтобы опубликовать сайт без новой даты, запустите вручную `ci-build.yml`. Прогон `ci-sync.yml` идёт с `master`: sync коммитит только туда.
 
@@ -68,7 +98,7 @@ curl -X POST \
 
 | Файл                                | Роль                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
-| `ci-master.yml`                     | push в `master` / manual                                           |
+| `ci-master.yml`                     | push в `master` / manual: sync → notify-omb → deploy               |
 | `ci-sync.yml`                       | `workflow_dispatch` (таймер, manual) и `sync-deploy`: sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual. Build текущего `master`, затем notify |
 | `sync-taps.yml`                     | reusable sync + commit                                             |
@@ -88,7 +118,7 @@ curl -X POST \
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync сборку не запускает.
 8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. На master и в `ci-build.yml` повторная сборка иначе кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` для master недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт. Повтор `ci-sync.yml` заново синхронизирует краны и при необходимости снова запускает сборку.
 9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
-10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). При падении sync или прежней дате прайса `sync-deploy` ничего не публикует.
+10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). При падении sync или уже опубликованной дате прайса `sync-deploy` ничего не публикует. Таймер — в разделе [Таймер](#таймер).
 
 ## Ветки
 

@@ -37,7 +37,7 @@
 - Sync job: `secrets: inherit` (PRIVATE + PUBLIC). Для цен из БД нужен секрет `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY`).
 - Deploy/build: только PUBLIC_* (OAuth-страница).
 - Notify omb: `vars.OMB_UPDATE_URL` или сборка URL из `PUBLIC_APP_NAME` (слаг не хардкодить в workflow — secret scanners).
-- Внешний таймер запускает `ci-sync.yml` через `workflow_dispatch` своим токеном с правом Actions: write. Событие `repository_dispatch` с типом `sync-deploy` запускает тот же файл токеном с правом Contents: write. Токен в репозитории не хранится. Сам sync URL обновления omb.su не вызывает. Если sync нашёл новую дату прайса или дата на `master` ещё не опубликована в `/taps/feed.xml`, он запускает `ci-build.yml`, и уже эта сборка после deploy вызывает omb.su. При прежней опубликованной дате ping нет. Описание вызова — в [ci-cd.md](./ci-cd.md).
+- Внешний таймер запускает `ci-sync.yml` через `workflow_dispatch` токеном с правом Actions: write; он лежит в Supabase Vault как `ohmybeer_actions_token`. Событие `repository_dispatch` с типом `sync-deploy` запускает тот же файл токеном с правом Contents: write. Токен в репозитории не хранится. Сам sync URL обновления omb.su не вызывает. Если sync нашёл новую дату прайса или дата на `master` ещё не опубликована в `/taps/feed.xml`, он запускает `ci-build.yml`, и уже эта сборка после deploy вызывает omb.su. При прежней опубликованной дате ping нет. Описание вызова — в [ci-cd.md](./ci-cd.md).
 
 ## Правила
 

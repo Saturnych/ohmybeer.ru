@@ -26,6 +26,7 @@ yarn playwright   # браузеры для e2e
 | `yarn build`      | Offline-рендер из committed JSON → `dist/`                    |
 | `yarn preview`    | Превью собранного сайта на 3333                               |
 | `yarn run check`  | `tsc --noEmit` (не путать с `yarn check` = integrity)         |
+| `yarn test:ci`    | Проверки workflow, без секретов и браузера                    |
 | `yarn test`       | Playwright                                                    |
 | `yarn format`     | Prettier                                                      |
 

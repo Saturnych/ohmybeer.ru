@@ -32,6 +32,7 @@ yarn sync                # обновить краны (нужны секрет�
 yarn dev                 # http://localhost:3333
 yarn build               # только рендер из committed JSON
 yarn run check           # tsc --noEmit (не путать с yarn check = integrity)
+yarn test:ci             # проверки workflow, без секретов
 yarn test                # Playwright
 ```
 
@@ -69,7 +70,7 @@ yarn test                # Playwright
 
 `src/data/site.json` — название, адрес, часы, соцсети, Metrika ID, SEO. Менять осознанно.
 
-Цены при sync: сначала Supabase `omb_price_book` (slug бара этого сайта), если нет строки — Excel `src/data/rozliv.xlsx` / `rozliv.xls` (коммитятся).
+Цены при sync: сначала Supabase `omb_price_book` (slug бара этого сайта), если нет строки — Excel `src/data/rozliv.xls` (коммитится; `rozliv.xlsx`, если есть, читается первым).
 
 Кэш матчинга Untappd: `src/data/beers_hash/*.json` — sync дописывает новые файлы, не удалять пачкой без причины.
 
@@ -94,6 +95,7 @@ yarn sync  →  scripts/sync-taps.ts (tsx)
 | ----------------------- | --- | ---------- |
 | Нет `PRIVATE_PRICE_URL` | 0   | не трогает |
 | URL есть, кранов 0      | 1   | не трогает |
+| В прайсе нет даты       | 1   | не трогает |
 | Успех                   | 0   | пишет JSON |
 
 Локально sync читает `.env.local`, затем `.env` (уже заданные в shell/CI **не** перезаписываются). Печатает `set`/`empty` по ключам, **не значения**.
@@ -125,12 +127,13 @@ Workflows в `.github/workflows/`:
 
 | Файл                                | Роль                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
-| `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
+| `ci-master.yml`                     | push в `master` / manual → sync → notify-omb → deploy                          |
 | `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) и `repository_dispatch` `sync-deploy` → sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual → build текущего `master` → notify-omb |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
+| `ci-checks.yml`                     | `node --test test/ci/*.test.mjs` на pull request и push в `master`             |
 | `retry-failed-pages.yml`            | при failure sync/build/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком; более новый sync не отменяет повтор deploy, и наоборот; job без checkout, нужен `GH_REPO` |
 
 Важные нюансы:
@@ -144,7 +147,7 @@ Workflows в `.github/workflows/`:
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync ничего не публикует; после трёх повторов это допустимо.
 9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
-10. Внешний таймер: `POST /repos/$GITHUB_REPOSITORY/actions/workflows/ci-sync.yml/dispatches` с `{"ref":"master"}` (токен с Actions: write). Событие `sync-deploy`: `POST /repos/$GITHUB_REPOSITORY/dispatches` (токен с Contents: write). Оба запускают `ci-sync.yml` с `master`: sync, а при новой или ещё не опубликованной дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней опубликованной дате публикации нет, поэтому цикла с omb.su не будет.
+10. Внешний таймер — задание `pg_cron` `ohmybeer-sync-deploy` в Supabase, 07 и 37 минут каждого часа, токен в Vault `ohmybeer_actions_token` ([`docs/ci-cd.md`](./docs/ci-cd.md#таймер)). При переименовании `ci-sync.yml` поменять URL и там. Запрос: `POST /repos/$GITHUB_REPOSITORY/actions/workflows/ci-sync.yml/dispatches` с `{"ref":"master"}` (токен с Actions: write). Событие `sync-deploy`: `POST /repos/$GITHUB_REPOSITORY/dispatches` (токен с Contents: write). Оба запускают `ci-sync.yml` с `master`: sync, а при новой или ещё не опубликованной дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней опубликованной дате публикации нет, поэтому цикла с omb.su не будет.
 
 Для записи в `master` боту нужно право push (branch protection).
 

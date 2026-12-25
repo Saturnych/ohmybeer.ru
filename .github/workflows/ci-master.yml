@@ -26,8 +26,7 @@ jobs:
 
   sync:
     # The tap commit is pushed by github-actions[bot]. Skip that push so
-    # sync does not run again. Scheduled runs use the same actor, so the
-    # guard stays on this push workflow only.
+    # sync does not run again.
     if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
     uses: ./.github/workflows/sync-taps.yml
     secrets: inherit
