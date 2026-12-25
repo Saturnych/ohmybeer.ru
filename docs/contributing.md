@@ -31,7 +31,7 @@ env -u PRIVATE_PRICE_URL yarn build   # по возможности
 | Что меняется          | Что обновить                                                   |
 | --------------------- | -------------------------------------------------------------- |
 | Sync / данные         | `docs/sync.md`, `docs/data-model.md`, `AGENTS.md`              |
-| CI                    | `docs/ci-cd.md`, `AGENTS.md`, `.cursor/rules/ci-workflows.mdc` |
+| CI                    | `docs/ci-cd.md`, `AGENTS.md`, `.cursor/rules/ci-workflows.mdc`, `supabase/ohmybeer-sync-cron.sql` | <!-- pragma: allowlist secret -->
 | UI/шрифты/a11y        | `docs/frontend.md`, `.cursor/rules/astro-ui.mdc`               |
 | Публичная карта сайта | `static/llms.txt`, `docs/feeds.md`                             |
 | Env                   | `docs/environment.md`, `.env.example`                          |
