@@ -6,8 +6,8 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 
 Краны и сборка запускаются отдельно:
 
-1. **По внешнему запуску** — `ci-sync.yml` проверяет прайс и коммитит `src/data`, если есть diff. Если у прайса новая дата, сразу запускает `ci-build.yml`. Сам он ничего не публикует. Расписания GitHub у него нет: запуски по нему опаздывали и пропускались. Упавший sync повторяется до трёх раз. Если после повторов sync так и не прошёл, на сайте остаются прежние краны, а следующий запуск таймера пробует снова.
-2. **Сразу после sync с новой датой прайса** — `ci-build.yml`. Расписания у него тоже нет. Он собирает текущий `master` и публикует GitHub Pages, без sync. После успешного deploy вызывается `notify-omb`.
+1. **По внешнему запуску** — `ci-sync.yml` проверяет прайс и коммитит `src/data`, если есть diff. Если у прайса новая дата или эта дата ещё не опубликована, сразу запускает `ci-build.yml`. Сам он ничего не публикует. Расписания GitHub у него нет: запуски по нему опаздывали и пропускались. Упавший sync повторяется до трёх раз. Если после повторов sync так и не прошёл, на сайте остаются прежние краны, а следующий запуск таймера пробует снова.
+2. **Сразу после sync с новой или ещё не опубликованной датой прайса** — `ci-build.yml`. Расписания у него тоже нет. Он собирает текущий `master` и публикует GitHub Pages, без sync. После успешного deploy вызывается `notify-omb`.
 
 Шаги:
 
@@ -15,7 +15,9 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 2. **notify-omb** — GET update URL omb.su, JSON `ok: true`, до 3 попыток (`notify-omb.yml`)
 3. **deploy** — offline `yarn build`, artifact, GitHub Pages (`build-deploy.yml`)
 
-Падение notify **не** красит sync и **не** блокирует deploy.
+На push в `master` порядок такой: sync → notify-omb → deploy. `ci-sync.yml` делает только sync и при новой или ещё не опубликованной дате прайса запускает `ci-build.yml`. Сборка идёт как deploy → notify-omb.
+
+Падение notify **не** красит sync и **не** блокирует уже идущий deploy.
 
 ## Внешний запуск
 
@@ -67,7 +69,7 @@ curl -X POST \
 | Файл                                | Роль                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual                                           |
-| `ci-sync.yml`                       | `workflow_dispatch` (таймер, manual) и `sync-deploy`: sync; при новой дате прайса запускает `ci-build.yml` |
+| `ci-sync.yml`                       | `workflow_dispatch` (таймер, manual) и `sync-deploy`: sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual. Build текущего `master`, затем notify |
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
@@ -84,7 +86,7 @@ curl -X POST \
 5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync сборку не запускает.
-8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. Иначе повторная сборка кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт.
+8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. На master и в `ci-build.yml` повторная сборка иначе кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` для master недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт. Повтор `ci-sync.yml` заново синхронизирует краны и при необходимости снова запускает сборку.
 9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
 10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). При падении sync или прежней дате прайса `sync-deploy` ничего не публикует.
 
@@ -94,7 +96,7 @@ curl -X POST \
 | --------------------- | ------------------------------ |
 | `master`              | прод-деплой Pages              |
 | `develop`             | разработка (если используется) |
-| `static` / `redirect` | отдельные CI                   |
+| `static` / `redirect` | отдельные ветки; свои копии `ci-static.yml` и `ci-redirect.yml` лежат на них, на `master` этих workflow нет |
 
 Для записи в `master` боту нужно право push (branch protection).
 
