@@ -26,11 +26,13 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 | Параметр   | Значение                                                            |
 | ---------- | ------------------------------------------------------------------- |
 | Задание    | `ohmybeer-sync-deploy`                                              |
-| Расписание | `7,37 * * * *` — в 07 и 37 минут каждого часа                       |
+| Расписание | `0 * * * *` — в 0 минут каждого часа, часовой пояс `pg_cron` GMT     |
 | Запрос     | `pg_net`: `workflow_dispatch` для `ci-sync.yml` на `master`         |
 | Токен      | секрет Vault `ohmybeer_actions_token`, GitHub, право Actions: write |
 
-Проверить или выключить — в SQL Editor проекта:
+Задание создаёт SQL из [`supabase/ohmybeer-sync-cron.sql`](../supabase/ohmybeer-sync-cron.sql). Его выполняют в SQL Editor того же проекта Supabase. Повторный запуск обновляет расписание и текст задания. Токен в этот файл не входит. <!-- pragma: allowlist secret -->
+
+Проверить или выключить — там же:
 
 ```sql
 -- последние срабатывания
@@ -45,7 +47,41 @@ from net._http_response order by created desc limit 10;
 select cron.unschedule('ohmybeer-sync-deploy');
 ```
 
-- Когда токен истечёт, краны перестанут обновляться. Новый токен записывается в тот же секрет Vault.
+### Токен в Vault
+
+Токен GitHub хранится только в Vault, секрет `ohmybeer_actions_token`. В репозиторий, в SQL-файл и в логи его не записывают. <!-- pragma: allowlist secret -->
+
+1. На GitHub создайте fine-grained token только для `Saturnych/ohmybeer.ru`. Право репозитория: Actions — Read and write. Этого хватает для `workflow_dispatch` у `ci-sync.yml`. <!-- pragma: allowlist secret -->
+2. В SQL Editor проекта Supabase сохраните токен. Подставьте значение вместо `ВСТАВЬТЕ_ТОКЕН` и сразу очистите историю запроса, если редактор её хранит.
+
+Если секрета ещё нет:
+
+```sql
+select vault.create_secret(
+  'ВСТАВЬТЕ_ТОКЕН',
+  'ohmybeer_actions_token', -- pragma: allowlist secret
+  'GitHub token, Actions write, workflow_dispatch ci-sync.yml'
+);
+```
+
+Если секрет уже есть, обновите его:
+
+```sql
+select vault.update_secret(
+  (select id from vault.secrets where name = 'ohmybeer_actions_token'), -- pragma: allowlist secret
+  'ВСТАВЬТЕ_ТОКЕН'
+);
+```
+
+Проверка без чтения значения:
+
+```sql
+select name, updated_at
+from vault.secrets
+where name = 'ohmybeer_actions_token'; -- pragma: allowlist secret
+```
+
+- Когда токен истечёт, краны перестанут обновляться. Новый токен записывается в тот же секрет.
 - Если секрета нет, задание завершается без ошибки, но запрос не отправляет.
 - При переименовании `ci-sync.yml` нужно поменять URL и в задании.
 

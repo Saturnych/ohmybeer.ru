@@ -79,6 +79,20 @@ test('tap sync starts the Pages build only for a new price date', () => {
 	assert.match(pagesBuild, /^ {2}workflow_dispatch:$/m);
 });
 
+test('supabase timer SQL runs the tap sync hourly at minute 0', () => {
+	const sql = readRepoFile('supabase/ohmybeer-sync-cron.sql'); // pragma: allowlist secret
+	assert.match(sql, /'ohmybeer-sync-deploy'/); // pragma: allowlist secret
+	assert.match(sql, /'0 \* \* \* \*'/);
+	assert.doesNotMatch(sql, /7,37/);
+	assert.match(sql, /ohmybeer_actions_token/); // pragma: allowlist secret
+	assert.match(sql, /actions\/workflows\/ci-sync\.yml\/dispatches/);
+	assert.match(sql, /"ref":"master"/);
+	assert.doesNotMatch(sql, /ghp_|github_pat_|ВСТАВЬТЕ_ТОКЕН/);
+	assert.match(readRepoFile('docs/ci-cd.md'), /`0 \* \* \* \*`/);
+	assert.match(readRepoFile('docs/ci-cd.md'), /vault\.create_secret/);
+	assert.match(readRepoFile('docs/ci-cd.md'), /vault\.update_secret/);
+});
+
 test('build has no schedule and publishes master without syncing taps', () => {
 	assert.match(pagesBuild, /^name: GH Pages build$/m);
 	assert.doesNotMatch(pagesBuild, /^\s*schedule:/m);
