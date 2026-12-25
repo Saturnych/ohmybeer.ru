@@ -53,5 +53,5 @@ yarn sync   # tsx scripts/sync-taps.ts
 
 Sync на `master` забирает текущую вершину ветки, даже если workflow перезапустили со старого SHA. Коммит списка кранов пушится в `master`; если ветка успела уйти вперёд, job делает rebase и пушит снова.
 
-Push в `master` после sync вызывает `notify-omb` и `deploy`. `ci-sync.yml` без расписания GitHub: его запускает внешний таймер или человек через `workflow_dispatch`, он синхронизирует краны, пингует omb.su и публикует сайт. Отдельный cron `ci-build.yml` раз в 2 часа собирает закоммиченный JSON. Внешнее событие `sync-deploy` делает sync и deploy и пропускает ping omb.su, чтобы вызывающая сторона не запустила тот же workflow снова.  
+Push в `master` после sync вызывает `notify-omb` и `deploy`. `ci-sync.yml` без расписания GitHub: его запускает внешний таймер или человек через dispatch, и он только синхронизирует краны. Если `updatedAt` прайса новый, сразу после sync стартует `ci-build.yml`: публикация и ping omb.su. Ещё `ci-build.yml` запускается по cron раз в 2 часа.  
 Событие `sync-deploy` объявлено в `ci-sync.yml` как `repository_dispatch`. Его можно прислать запросом `POST /repos/.../dispatches` с токеном Contents: write. Notify **не** внутри `sync-taps.yml`. Как вызвать и что происходит при падении sync: [ci-cd.md](./ci-cd.md).

@@ -1,7 +1,7 @@
 name: Retry failed Pages workflow
 
-# GITHUB_TOKEN cannot start a new workflow_dispatch run, but it can re-run an
-# existing failed run. Listen for sync, build, and master failures.
+# Re-run a failed run on a new runner. Listen for sync, build, and master
+# failures.
 # A sync failure after the retries is acceptable: the next timer run
 # tries again, and the build cron still publishes the last committed taps.
 on:
@@ -44,8 +44,8 @@ jobs:
           sleep "$(( (ATTEMPT - 1) * 300 ))"
 
           # A newer run of the same job supersedes this one. A tap sync does
-          # not publish when its sync fails, so a newer sync must not skip a
-          # failed deploy, and a newer deploy must not skip a failed sync.
+          # not publish, so a newer sync must not skip a failed deploy, and a
+          # newer deploy must not skip a failed sync.
           if [ "$WORKFLOW" = "Tap sync" ]; then
             newer_filter='.name == "Tap sync"'
           else

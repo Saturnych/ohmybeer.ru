@@ -5,6 +5,7 @@ on:
     # UTC. Every 2 hours, independent of the tap sync.
     - cron: '0 */2 * * *'
 
+  # ci-sync.yml starts this run right after a sync that found a new price date.
   workflow_dispatch:
 
 # Build reads committed JSON only. It does not sync taps or need repo secrets.
@@ -13,7 +14,7 @@ permissions:
   pages: write
   id-token: write
 
-# Share the Pages lock with master and with manual or external sync deploys.
+# Share the Pages lock with master.
 concurrency:
   group: 'pages'
   cancel-in-progress: true

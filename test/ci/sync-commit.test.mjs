@@ -109,3 +109,42 @@ test('tap commit stops when the same file changed on master', () => {
 	assert.equal(remoteAfter, remoteBefore);
 	assert.equal(run('git', ['--git-dir', remote, 'show', 'master:src/data/taps.json']).stdout, 'remote\n');
 });
+
+const tapsWithDate = (date, name = 'beer') => `${JSON.stringify([{ name, updatedAt: date }])}\n`;
+
+function cloneWithDate(prefix, date) {
+	const dir = tempDir(prefix);
+	const { remote, seed } = initBareRemote(dir);
+	writeFileSync(join(seed, 'src', 'data', 'taps.json'), tapsWithDate(date));
+	git(seed, ['commit', '-am', 'Update tap list']);
+	git(seed, ['push', 'origin', 'master']);
+	return cloneMaster(remote, join(dir, 'work'));
+}
+
+test('a new price date asks for a build', () => {
+	const work = cloneWithDate('sync-date-new-', '2026-12-23T21:00:00+03:00');
+	writeFileSync(join(work, 'src', 'data', 'taps.json'), tapsWithDate('2026-12-25T12:30:00+03:00'));
+
+	const { result, output } = runCommit(work);
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.match(output, /^price_updated=true$/m);
+});
+
+test('changed taps with the same price date are committed without a build', () => {
+	const date = '2026-12-23T21:00:00+03:00';
+	const work = cloneWithDate('sync-date-same-', date);
+	writeFileSync(join(work, 'src', 'data', 'taps.json'), tapsWithDate(date, 'renamed beer'));
+
+	const { result, output } = runCommit(work);
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.equal(git(work, ['log', '-1', '--pretty=%s']).stdout.trim(), 'Update tap list');
+	assert.match(output, /^price_updated=false$/m);
+});
+
+test('unchanged taps do not ask for a build', () => {
+	const work = cloneWithDate('sync-date-none-', '2026-12-23T21:00:00+03:00');
+
+	const { result, output } = runCommit(work);
+	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+	assert.match(output, /^price_updated=false$/m);
+});

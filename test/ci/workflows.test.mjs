@@ -49,13 +49,8 @@ test('build and e2e take the Node version from .nvmrc', () => {
 	assert.doesNotMatch(build, /node-version: /);
 });
 
-test('master deploys after a failed sync, tap sync deploys only after a successful one', () => {
+test('master deploys after a failed sync', () => {
 	assert.match(master, /needs\.sync\.result == 'success' \|\| needs\.sync\.result == 'failure'/);
-	assert.match(tapSync, /needs\.sync\.result == 'success'/);
-	assert.doesNotMatch(tapSync, /needs\.sync\.result == 'failure'/);
-	assert.match(tapSync, /github\.event_name == 'workflow_dispatch'/);
-	assert.match(tapSync, /sync-taps\.yml/);
-	assert.match(tapSync, /group: 'pages'/);
 });
 
 test('tap sync is started from outside, not by a GitHub schedule', () => {
@@ -64,6 +59,20 @@ test('tap sync is started from outside, not by a GitHub schedule', () => {
 	assert.match(tapSync, /types: \[sync-deploy\]/);
 	assert.doesNotMatch(tapSync, /^\s*schedule:/m);
 	assert.doesNotMatch(tapSync, /cron: '/);
+});
+
+test('tap sync starts the Pages build only for a new price date', () => {
+	assert.match(sync, /value: \$\{\{ jobs\.sync\.outputs\.price_updated \}\}/);
+	assert.match(sync, /price_updated: \$\{\{ steps\.commit\.outputs\.price_updated \}\}/);
+	assert.match(tapSync, /if: \$\{\{ needs\.sync\.outputs\.price_updated == 'true' \}\}/);
+	assert.match(tapSync, /actions: write/);
+	assert.match(tapSync, /group: 'sync-taps'/);
+	assert.match(tapSync, /cancel-in-progress: false/);
+	assert.doesNotMatch(tapSync, /build-deploy\.yml|notify-omb\.yml/);
+
+	const script = workflowStepScript(tapSync, 'Start the Pages build');
+	assert.match(script, /gh workflow run ci-build\.yml --ref master/);
+	assert.match(pagesBuild, /^ {2}workflow_dispatch:$/m);
 });
 
 test('build cron publishes master every two hours without syncing taps', () => {

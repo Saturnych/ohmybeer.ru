@@ -8,14 +8,14 @@ alwaysApply: false
 # CI / Pages
 
 - Master push pipeline: **`sync` → `notify-omb` → `deploy`**.
-- Tap sync: `ci-sync.yml`, no GitHub schedule. An external timer or a person starts it by `workflow_dispatch`: sync, `notify-omb`, deploy. A failed sync is retried up to three times; a remaining failure does not block the later build.
+- Tap sync: `ci-sync.yml`, no GitHub schedule. An external timer or a person starts it by dispatch, and it only syncs. When the price page has a new `updatedAt`, job `start-build` runs `gh workflow run ci-build.yml` right after the sync. A failed sync is retried up to three times; a remaining failure does not block the later build.
 - Scheduled build: `ci-build.yml` every 2 hours, deploy current `master`, then `notify-omb`. It does not sync taps.
-- External refresh: `repository_dispatch` type `sync-deploy` starts `ci-sync.yml`, runs sync then deploy, and skips `notify-omb` so the caller is not pinged into starting the workflow again. `workflow_dispatch` still notifies omb.su and deploys.
+- External refresh: `repository_dispatch` type `sync-deploy` starts `ci-sync.yml`, the same as `workflow_dispatch`. With an unchanged price date nothing is published, so omb.su cannot loop it.
 - `sync-taps.yml`: yarn sync + commit only — **no** omb.su call here. On `master`, check out the current branch tip with full history. A workflow re-run otherwise starts from the original SHA, and `git push` is rejected after an earlier tap commit. If `master` moves during the job, rebase the tap commit and push again.
 - `notify-omb.yml`: GET update URL; require JSON `ok: true`; up to 3 attempts (`nick-fields/retry`). URL from `vars.OMB_UPDATE_URL` or `https://omb.su/${PUBLIC_APP_NAME}/update` (do not hardcode the app slug — secret scanners).
 - Deploy must not be blocked by a failed notify (`always()` + sync result guards in callers).
 - Skip re-sync on `github-actions[bot]` pushes in `ci-master.yml`.
-- Deploy concurrency group `pages`, `cancel-in-progress: true`. `ci-sync.yml` deploys, so it uses the same group.
+- Deploy concurrency group `pages`, `cancel-in-progress: true`. `ci-sync.yml` does not deploy: group `sync-taps`, `cancel-in-progress: false`.
 - Build job gets PUBLIC_* only — not `PRIVATE_PRICE_*` / `PRIVATE_SUPABASE_*` / private Untappd.
 - `retry-failed-pages.yml`: on sync/build/master failure with `run_attempt < 4`, wait 0, 5 or 10 minutes (by attempt), skip if a newer run of the same kind exists, delete leftover `github-pages` artifacts for that run, then `gh run rerun` the whole run (up to three reruns). A newer sync does not skip a deploy retry, and a newer deploy does not skip a sync retry. Do not use `--failed`: deploy depends on sync, a sync retry uploads a second `github-pages` artifact, and `deploy-pages` rejects a run that has two. The job has no checkout, so set `GH_REPO`.
 - Sync job may read `PRIVATE_SUPABASE_SECRET_KEY` to price taps from `omb_price_book`.
