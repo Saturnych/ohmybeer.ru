@@ -18,7 +18,7 @@ test('retry workflow reruns a failed Pages run up to three times', () => {
 
 	const script = workflowStepScript(retry, 'Re-run the workflow');
 	assert.match(retry, /- Tap sync\n/);
-	assert.match(retry, /Cron GH Pages build/);
+	assert.match(retry, /- GH Pages build\n/);
 	assert.match(script, /"\$WORKFLOW" = "Tap sync"/);
 	assert.match(script, /sleep "\$\(\( \(ATTEMPT - 1\) \* 300 \)\)"/);
 	assert.match(script, /skipping the rerun/);
@@ -64,7 +64,11 @@ test('tap sync is started from outside, not by a GitHub schedule', () => {
 test('tap sync starts the Pages build only for a new price date', () => {
 	assert.match(sync, /value: \$\{\{ jobs\.sync\.outputs\.price_updated \}\}/);
 	assert.match(sync, /price_updated: \$\{\{ steps\.commit\.outputs\.price_updated \}\}/);
-	assert.match(tapSync, /if: \$\{\{ needs\.sync\.outputs\.price_updated == 'true' \}\}/);
+	assert.match(sync, /price_date: \$\{\{ steps\.commit\.outputs\.price_date \}\}/);
+	assert.match(tapSync, /PRICE_UPDATED: \$\{\{ needs\.sync\.outputs\.price_updated \}\}/);
+	assert.match(tapSync, /PRICE_DATE: \$\{\{ needs\.sync\.outputs\.price_date \}\}/);
+	assert.match(tapSync, /FEED_URL: \$\{\{ vars\.PUBLIC_APP_URL \}\}\/taps\/feed\.xml/);
+	assert.match(readRepoFile('src/pages/taps/feed.xml.ts'), /<yml_catalog date="\$\{updatedAt\}">/);
 	assert.match(tapSync, /actions: write/);
 	assert.match(tapSync, /group: 'sync-taps'/);
 	assert.match(tapSync, /cancel-in-progress: false/);
@@ -75,8 +79,10 @@ test('tap sync starts the Pages build only for a new price date', () => {
 	assert.match(pagesBuild, /^ {2}workflow_dispatch:$/m);
 });
 
-test('build cron publishes master every two hours without syncing taps', () => {
-	assert.match(pagesBuild, /cron: '0 \*\/2 \* \* \*'/);
+test('build has no schedule and publishes master without syncing taps', () => {
+	assert.match(pagesBuild, /^name: GH Pages build$/m);
+	assert.doesNotMatch(pagesBuild, /^\s*schedule:/m);
+	assert.doesNotMatch(pagesBuild, /cron: '/);
 	assert.match(pagesBuild, /ref: master/);
 	assert.doesNotMatch(pagesBuild, /sync-taps\.yml/);
 	assert.match(pagesBuild, /notify-omb\.yml/);

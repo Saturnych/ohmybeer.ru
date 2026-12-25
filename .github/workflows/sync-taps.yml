@@ -9,6 +9,9 @@ on:
       price_updated:
         description: "'true' when the price page has a date that master did not have yet."
         value: ${{ jobs.sync.outputs.price_updated }}
+      price_date:
+        description: Date of the price page that master has after the sync.
+        value: ${{ jobs.sync.outputs.price_date }}
 
 permissions:
   contents: write
@@ -21,6 +24,7 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
       price_updated: ${{ steps.commit.outputs.price_updated }}
+      price_date: ${{ steps.commit.outputs.price_date }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -99,3 +103,4 @@ jobs:
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "price_updated=$price_updated" >> "$GITHUB_OUTPUT"
+          echo "price_date=$new_date" >> "$GITHUB_OUTPUT"
