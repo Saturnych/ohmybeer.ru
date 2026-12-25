@@ -24,6 +24,7 @@ yarn sync   # tsx scripts/sync-taps.ts
 | ----------------------- | --- | --------------------------------------------------- |
 | Нет `PRIVATE_PRICE_URL` | 0   | не трогает                                          |
 | URL есть, кранов 0      | 1   | не трогает (**никогда** не писать пустой taps.json) |
+| В прайсе нет даты       | 1   | не трогает                                          |
 | Успех                   | 0   | пишет JSON                                          |
 
 ## Цена на сайте
@@ -33,7 +34,7 @@ yarn sync   # tsx scripts/sync-taps.ts
 
 ## Дата обновления
 
-- Sync штампует `updatedAt` как Moscow ISO (`+03:00`).
+- `updatedAt` — дата со страницы прайса, а не время запуска sync. Формат: Moscow ISO (`+03:00`).
 - UI: `formatTapUpdatedAt` (`src/lib/utils.ts`) — стиль gainup, без запятой.
 
 ## Матчинг
@@ -50,6 +51,8 @@ yarn sync   # tsx scripts/sync-taps.ts
 См. [environment.md](./environment.md). Локально: `.env.local` → `.env`; shell не перезаписывается. Печать статуса ключей без значений.
 
 ## CI
+
+Без `PRIVATE_PRICE_URL` job в CI падает, хотя сам `yarn sync` в этом случае выходит с кодом 0.
 
 Sync на `master` забирает текущую вершину ветки, даже если workflow перезапустили со старого SHA. Коммит списка кранов пушится в `master`; если ветка успела уйти вперёд, job делает rebase и пушит снова.
 

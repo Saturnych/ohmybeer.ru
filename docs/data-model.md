@@ -24,7 +24,7 @@
 ## Цены
 
 1. При sync сначала книга цен в Supabase: таблица `omb_price_book`, бар `omb_venues` со slug этого сайта.
-2. Если строки нет (или БД недоступна) — fallback на Excel `src/data/rozliv.xlsx` / `rozliv.xls`.
+2. Если строки нет (или БД недоступна) — fallback на Excel `src/data/rozliv.xls` (`rozliv.xlsx`, если есть, читается первым).
 3. Матчинг: `src/lib/price-match.ts` (`normalizeLabel`). В `taps.json` пишется цена за литр; UI показывает половину.
 
 ## Кэш Untappd

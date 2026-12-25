@@ -9,6 +9,7 @@ alwaysApply: false
 
 - Master push pipeline: **`sync` → `notify-omb` → `deploy`**.
 - Tap sync: `ci-sync.yml`, no GitHub schedule. An external timer or a person starts it by dispatch, and it only syncs. When the price page has a new `updatedAt`, job `start-build` runs `gh workflow run ci-build.yml` right after the sync. It also compares the date with the published `/taps/feed.xml`, so a build that never reached the site is started again by the next sync. A failed sync is retried up to three times; after that the next timer run tries again.
+- Timer: Supabase `pg_cron` job `ohmybeer-sync-deploy`, minutes 07 and 37, dispatches `ci-sync.yml` with the Vault token `ohmybeer_actions_token`. If you rename `ci-sync.yml`, change the URL in that job too.
 - Build: `ci-build.yml`, no schedule. Started by `ci-sync.yml` or by hand: deploy current `master`, then `notify-omb`. It does not sync taps.
 - External refresh: `workflow_dispatch` (timer, Actions: write) or `repository_dispatch` type `sync-deploy` (Contents: write) starts `ci-sync.yml`. With an unchanged published date nothing is published, so omb.su cannot loop it.
 - `sync-taps.yml`: yarn sync + commit only — **no** omb.su call here. On `master`, check out the current branch tip with full history. A workflow re-run otherwise starts from the original SHA, and `git push` is rejected after an earlier tap commit. If `master` moves during the job, rebase the tap commit and push again.
