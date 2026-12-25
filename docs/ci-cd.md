@@ -74,7 +74,6 @@ curl -X POST \
 | `build-deploy.yml`                  | reusable build + Pages                                             |
 | `retry-failed-pages.yml`            | при failure sync/build/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Более новый sync не отменяет повтор deploy, и наоборот. Job без checkout, поэтому задаёт `GH_REPO` |
 | `ci-checks.yml`                     | `node --test test/ci/*.test.mjs` на pull request и push в `master` |
-| `ci-static.yml` / `ci-redirect.yml` | ветки `static` / `redirect`                                        |
 
 ## Важные нюансы
 

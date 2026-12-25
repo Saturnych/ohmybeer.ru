@@ -132,7 +132,6 @@ Workflows в `.github/workflows/`:
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
 | `retry-failed-pages.yml`            | при failure sync/build/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком; более новый sync не отменяет повтор deploy, и наоборот; job без checkout, нужен `GH_REPO` |
-| `ci-static.yml` / `ci-redirect.yml` | отдельные ветки `static` / `redirect`                                          |
 
 Важные нюансы:
 
