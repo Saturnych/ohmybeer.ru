@@ -29,22 +29,36 @@ jobs:
 
   start-build:
     needs: sync
-    # Publish right after the sync, and only when the price page has a new date.
-    # If omb.su answers the build's ping with another sync, the date is already
-    # known and the chain stops here.
-    if: ${{ needs.sync.outputs.price_updated == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      # workflow_dispatch is one of the events that GITHUB_TOKEN may trigger.
-      # A separate run keeps its own retries: rerunning this workflow after a
-      # failed deploy would find the date unchanged and publish nothing.
+      # Publish right after the sync, and only when the price page has a new date.
+      # The published feed is compared too: if an earlier build never started or
+      # failed after its retries, the date is already on master, and the next
+      # sync starts the build again. Once the date is published the chain stops,
+      # so omb.su cannot loop it by answering the ping with another sync.
+      #
+      # workflow_dispatch is one of the events that GITHUB_TOKEN may trigger. The
+      # build is a separate run, so a failed deploy keeps its own retries.
       - name: Start the Pages build
         env:
           GH_TOKEN: ${{ github.token }}
           # This job does not check out the repo, so gh cannot infer it from git.
           GH_REPO: ${{ github.repository }}
+          PRICE_UPDATED: ${{ needs.sync.outputs.price_updated }}
+          PRICE_DATE: ${{ needs.sync.outputs.price_date }}
+          FEED_URL: ${{ vars.PUBLIC_APP_URL }}/taps/feed.xml
         run: |
+          if [ "$PRICE_UPDATED" != "true" ]; then
+            feed="$(curl -fsSL -m 20 --retry 2 "$FEED_URL" || true)"
+            published="$(sed -n 's/.*<yml_catalog date="\([^"]*\)".*/\1/p' <<< "$feed" | head -n 1)"
+            echo "Price date: ${PRICE_DATE:-none}, published: ${published:-unknown}"
+            if [ -z "$PRICE_DATE" ] || [ -z "$published" ] || [ "$published" = "$PRICE_DATE" ]; then
+              echo "No new price date to publish"
+              exit 0
+            fi
+            echo "The current price date is not published yet"
+          fi
           for attempt in 1 2 3; do
             if gh workflow run ci-build.yml --ref master; then
               echo "Started ci-build.yml"
@@ -53,5 +67,5 @@ jobs:
             echo "Attempt $attempt to start ci-build.yml failed"
             sleep 10
           done
-          echo "The next scheduled build will publish the new taps"
+          echo "The next sync will try to publish this price date again"
           exit 1

@@ -3,12 +3,12 @@ name: Retry failed Pages workflow
 # Re-run a failed run on a new runner. Listen for sync, build, and master
 # failures.
 # A sync failure after the retries is acceptable: the next timer run
-# tries again, and the build cron still publishes the last committed taps.
+# tries again, and the published site keeps the last good taps.
 on:
   workflow_run:
     workflows:
       - Tap sync
-      - Cron GH Pages build
+      - GH Pages build
       - Master GH Pages workflow
     types:
       - completed
@@ -49,7 +49,7 @@ jobs:
           if [ "$WORKFLOW" = "Tap sync" ]; then
             newer_filter='.name == "Tap sync"'
           else
-            newer_filter='.name == "Cron GH Pages build" or .name == "Master GH Pages workflow"'
+            newer_filter='.name == "GH Pages build" or .name == "Master GH Pages workflow"'
           fi
           latest="$(gh api "repos/${GH_REPO}/actions/runs?branch=master&per_page=50" --jq "[.workflow_runs[] | select(${newer_filter}) | .id] | max")"
           if [ "$latest" != "$RUN_ID" ]; then

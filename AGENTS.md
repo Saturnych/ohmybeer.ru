@@ -127,7 +127,7 @@ Workflows в `.github/workflows/`:
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
 | `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) и `repository_dispatch` `sync-deploy` → sync; при новой дате прайса запускает `ci-build.yml` |
-| `ci-build.yml`                      | запуск из `ci-sync.yml`, cron `0 */2 * * *` (UTC) / manual → build текущего `master` → notify-omb |
+| `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual → build текущего `master` → notify-omb |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
@@ -141,10 +141,10 @@ Workflows в `.github/workflows/`:
 3. GITHUB_TOKEN push **не** триггерит новый master workflow. Исключение — `workflow_dispatch`: так `ci-sync.yml` запускает `ci-build.yml` (`actions: write`).
 4. Deploy: concurrency group `pages`, `cancel-in-progress: true`. `ci-sync.yml`: группа `sync-taps` без отмены, чтобы не прервать его между коммитом и запуском сборки.
 5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
-6. Push в `master`: `sync` → `notify-omb` → `deploy`. `ci-sync.yml`: `sync` → `start-build` (только если `updatedAt` прайса новый). `ci-build.yml`: `deploy` → `notify-omb`. Падение notify не блокирует уже прошедший deploy.
+6. Push в `master`: `sync` → `notify-omb` → `deploy`. `ci-sync.yml`: `sync` → `start-build` (только если `updatedAt` прайса новый или ещё не опубликован в `/taps/feed.xml`). `ci-build.yml`: `deploy` → `notify-omb`. Падение notify не блокирует уже прошедший deploy.
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync ничего не публикует; после трёх повторов это допустимо.
-9. Планировщик GitHub **не гарантирует** точные два часа — возможны задержки. Поэтому у `ci-sync.yml` расписания нет.
+9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
 10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-sync.yml` с `master`: sync, а при новой дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней дате публикации нет, поэтому цикла с omb.su не будет.
 
 Для записи в `master` боту нужно право push (branch protection).

@@ -128,6 +128,7 @@ test('a new price date asks for a build', () => {
 	const { result, output } = runCommit(work);
 	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 	assert.match(output, /^price_updated=true$/m);
+	assert.match(output, /^price_date=2026-12-25T12:30:00\+03:00$/m);
 });
 
 test('changed taps with the same price date are committed without a build', () => {

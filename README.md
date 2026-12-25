@@ -10,11 +10,11 @@ yarn dev           # http://localhost:3333
 yarn build         # только рендер из committed JSON
 ```
 
-`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса; цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` гоняет sync → notify-omb → deploy. Краны обновляет `ci-sync.yml`: его запускает внешний таймер или человек, расписания GitHub у него нет. Если у прайса новая дата, он сразу запускает `ci-build.yml`, который собирает и публикует сайт. Раз в 2 часа `ci-build.yml` запускается и сам.
+`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса; цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` гоняет sync → notify-omb → deploy. Краны обновляет `ci-sync.yml`: его запускает внешний таймер или человек, расписания GitHub у него нет. Если у прайса новая дата, он сразу запускает `ci-build.yml`, который собирает и публикует сайт. Своего расписания у `ci-build.yml` нет.
 
 ## Внешний запуск sync и deploy
 
-Workflow [`.github/workflows/ci-sync.yml`](./.github/workflows/ci-sync.yml) слушает `repository_dispatch` с типом `sync-deploy`. Этот запрос, как и `workflow_dispatch`, обновляет краны. Если у прайса новая дата, сразу запускается `ci-build.yml`: он деплоит GitHub Pages и пингует omb.su. Если дата прежняя, публикации нет, поэтому встречный вызов от omb.su не зациклится. Если sync падает после повторов, ближайшая сборка публикует последний удачный JSON.
+Workflow [`.github/workflows/ci-sync.yml`](./.github/workflows/ci-sync.yml) слушает `repository_dispatch` с типом `sync-deploy`. Этот запрос, как и `workflow_dispatch`, обновляет краны. Если у прайса новая дата, сразу запускается `ci-build.yml`: он деплоит GitHub Pages и пингует omb.su. Если дата прежняя, публикации нет, поэтому встречный вызов от omb.su не зациклится. Если sync падает после повторов, на сайте остаются прежние краны до следующего запуска.
 
 Запрос можно отправить с любой машины, у которой есть токен GitHub с правом Contents: write. Токен в репозиторий не кладётся. `GITHUB_REPOSITORY` — это `владелец/имя` репозитория.
 

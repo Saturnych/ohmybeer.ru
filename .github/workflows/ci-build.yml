@@ -1,11 +1,8 @@
-name: Cron GH Pages build
+name: GH Pages build
 
 on:
-  schedule:
-    # UTC. Every 2 hours, independent of the tap sync.
-    - cron: '0 */2 * * *'
-
   # ci-sync.yml starts this run right after a sync that found a new price date.
+  # There is no schedule. Start it by hand to publish master at any other time.
   workflow_dispatch:
 
 # Build reads committed JSON only. It does not sync taps or need repo secrets.
