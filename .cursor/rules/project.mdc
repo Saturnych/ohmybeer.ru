@@ -15,6 +15,6 @@ Craft-bar static site (Astro 7 → GitHub Pages). Full guide: **`AGENTS.md`**.
 - Never commit secrets, `.env`, private price URLs, or Untappd tokens; never print secret values.
 - Public assets directory is **`static/`** (not `public/`).
 - Yarn 1 + Node `>=24.22.1`.
-- Master push: `sync` → `notify-omb` → `deploy`. `ci-sync.yml` has no GitHub schedule: an external timer or a person starts it by dispatch, it only syncs, and it starts `ci-build.yml` when the price page has a new date. `ci-build.yml` has no schedule either; it deploys committed JSON, then notifies. Notify lives in `notify-omb.yml`. With an unchanged price date nothing is published, so an external `sync-deploy` cannot loop.
+- Master push: `sync` → `notify-omb` → `deploy`. `ci-sync.yml` has no GitHub schedule: an external timer or a person starts it by dispatch, it only syncs, and it starts `ci-build.yml` when the price page has a new date or that date is not yet in the published `/taps/feed.xml`. `ci-build.yml` has no schedule either; it deploys committed JSON, then notifies. Notify lives in `notify-omb.yml`. With an unchanged published date nothing is published, so an external `sync-deploy` cannot loop.
 - Prefer small PRs; update `AGENTS.md` when sync/CI/data contracts change.
 - Public `/llms.txt` comes from `static/llms.txt`.

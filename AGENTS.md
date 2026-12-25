@@ -126,7 +126,7 @@ Workflows в `.github/workflows/`:
 | Файл                                | Роль                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
-| `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) и `repository_dispatch` `sync-deploy` → sync; при новой дате прайса запускает `ci-build.yml` |
+| `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) и `repository_dispatch` `sync-deploy` → sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual → build текущего `master` → notify-omb |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
@@ -144,11 +144,11 @@ Workflows в `.github/workflows/`:
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync ничего не публикует; после трёх повторов это допустимо.
 9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
-10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-sync.yml` с `master`: sync, а при новой дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней дате публикации нет, поэтому цикла с omb.su не будет.
+10. Внешний таймер: `POST /repos/$GITHUB_REPOSITORY/actions/workflows/ci-sync.yml/dispatches` с `{"ref":"master"}` (токен с Actions: write). Событие `sync-deploy`: `POST /repos/$GITHUB_REPOSITORY/dispatches` (токен с Contents: write). Оба запускают `ci-sync.yml` с `master`: sync, а при новой или ещё не опубликованной дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней опубликованной дате публикации нет, поэтому цикла с omb.su не будет.
 
 Для записи в `master` боту нужно право push (branch protection).
 
-Ветки: прод-деплой с `master`. Есть также `develop`, `static`, `redirect`.
+Ветки: прод-деплой с `master`. Есть также `develop`. Ветки `static` и `redirect` хранят свои копии `ci-static.yml` и `ci-redirect.yml`; на `master` этих workflow нет.
 
 ## UI / ассеты
 
