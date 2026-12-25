@@ -23,7 +23,7 @@ Also see:
 4. Sync prices: Supabase `omb_price_book` (this bar's venue slug) first, Excel if the row is missing. Secret: `PRIVATE_SUPABASE_SECRET_KEY`.
 5. Never commit secrets, `.env`, or private price/Untappd URLs.
 6. Do not put price/Untappd network fetches back into Astro page frontmatter or the build.
-7. Master push: **`sync` → `notify-omb` → `deploy`**. Scheduled sync every 30 minutes does not deploy. Scheduled build every 2 hours publishes committed JSON. Notify failure must not block an already finished deploy. External `sync-deploy` skips notify so it cannot loop.
+7. Master push: **`sync` → `notify-omb` → `deploy`**. `ci-sync.yml` has no GitHub schedule: an external timer or a person starts it by `workflow_dispatch`, and it syncs, notifies and deploys. Scheduled build every 2 hours publishes committed JSON. Notify failure must not block an already finished deploy. External `sync-deploy` skips notify so it cannot loop.
 8. Prefer small PRs; agent branches `cursor/<name>-3853` when that convention applies.
 
 ## Commands

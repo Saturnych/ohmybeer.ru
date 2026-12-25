@@ -23,7 +23,7 @@ jobs:
     uses: ./.github/workflows/build-deploy.yml
     secrets: inherit
     with:
-      # Check out the current master tip so a tap commit from the sync cron
+      # Check out the current master tip so a tap commit from the last sync
       # is included even if this run started on an older SHA.
       ref: master
 

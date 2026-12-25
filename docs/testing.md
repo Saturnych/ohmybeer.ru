@@ -8,7 +8,7 @@ yarn test:ci
 node --test test/ci/*.test.mjs
 ```
 
-Без секретов и браузера. Проверяет workflow sync/retry: checkout текущего `master`, rebase при отказе push, расписание sync каждые 30 минут без deploy, сборку каждые 2 часа, удаление артефактов `github-pages`, повтор всего прогона и пропуск, если уже есть более новый прогон того же рода. На pull request и push в `master` это гоняет `ci-checks.yml`.
+Без секретов и браузера. Проверяет workflow sync/retry: checkout текущего `master`, rebase при отказе push, запуск `ci-sync.yml` только через dispatch, сборку каждые 2 часа, удаление артефактов `github-pages`, повтор всего прогона и пропуск, если уже есть более новый прогон того же рода. На pull request и push в `master` это гоняет `ci-checks.yml`.
 
 ## Typecheck
 

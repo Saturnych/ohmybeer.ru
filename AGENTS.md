@@ -126,7 +126,7 @@ Workflows в `.github/workflows/`:
 | Файл                                | Роль                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual → sync → deploy                                       |
-| `ci-cron.yml`                       | cron `*/30 * * * *` (UTC): только sync. Manual → sync → notify-omb → deploy; `repository_dispatch` `sync-deploy` → sync → deploy (без ping omb.su) |
+| `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) → sync → notify-omb → deploy; `repository_dispatch` `sync-deploy` → sync → deploy (без ping omb.su) |
 | `ci-build.yml`                      | cron `0 */2 * * *` (UTC) / manual → build текущего `master` → notify-omb |
 | `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
@@ -138,14 +138,14 @@ Workflows в `.github/workflows/`:
 
 1. **Build не получает** `PRIVATE_PRICE_*` и private Untappd — только PUBLIC_* для OAuth-страницы.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`). На `master` sync делает checkout текущего tip и при отказе push rebase’ит коммит кранов: повтор workflow со старого SHA иначе падает на `git push`.
-3. GITHUB_TOKEN push **не** триггерит новый master workflow. Закоммиченные краны публикует `ci-build.yml` раз в 2 часа.
-4. Deploy: concurrency group `pages`, `cancel-in-progress: true`. Расписание sync: группа `sync-taps`, чтобы не отменять публикацию.
+3. GITHUB_TOKEN push **не** триггерит новый master workflow. Закоммиченные краны публикует сам `ci-sync.yml`; `ci-build.yml` раз в 2 часа остаётся запасным.
+4. Deploy: concurrency group `pages`, `cancel-in-progress: true`, в том числе у `ci-sync.yml`.
 5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
-6. Push в `master` и ручной sync: `sync` → `notify-omb` → `deploy`. Расписание sync на этом останавливается. Расписание сборки: `deploy` → `notify-omb`. Падение notify не блокирует уже прошедший deploy. На `repository_dispatch` `notify-omb` пропускается.
+6. Push в `master` и `workflow_dispatch` у `ci-sync.yml`: `sync` → `notify-omb` → `deploy`. Расписание сборки: `deploy` → `notify-omb`. Падение notify не блокирует уже прошедший deploy. На `repository_dispatch` `notify-omb` пропускается.
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток). Внешний `sync-deploy` этот GET не делает.
-8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). Расписание sync при падении ничего не публикует; после трёх повторов это допустимо.
-9. Планировщик GitHub **не гарантирует** точные полчаса и два часа — возможны задержки.
-10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-cron.yml` с `master`: sync и deploy, без ping omb.su.
+8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync ничего не публикует; после трёх повторов это допустимо.
+9. Планировщик GitHub **не гарантирует** точные два часа — возможны задержки. Поэтому у `ci-sync.yml` расписания нет.
+10. Внешний триггер: `POST /repos/$GITHUB_REPOSITORY/dispatches` с `event_type` `sync-deploy` (токен с Contents: write). Запускает `ci-sync.yml` с `master`: sync и deploy, без ping omb.su.
 
 Для записи в `master` боту нужно право push (branch protection).
 

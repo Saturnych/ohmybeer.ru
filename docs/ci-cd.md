@@ -4,10 +4,10 @@
 
 Push в `master` по-прежнему делает sync, notify и deploy.
 
-Расписание разделено на два cron:
+Краны и сборка запускаются отдельно:
 
-1. **Каждые 30 минут** — `ci-cron.yml` проверяет прайс и коммитит `src/data`, если есть diff. Deploy в этом прогоне нет. Упавший sync повторяется до трёх раз. Если после повторов sync так и не прошёл, это не останавливает публикацию: сайт собирается из последнего закоммиченного JSON.
-2. **Каждые 2 часа** — `ci-build.yml` собирает текущий `master` и публикует GitHub Pages, без sync. После успешного deploy вызывается `notify-omb`.
+1. **По внешнему запуску** — `ci-sync.yml` проверяет прайс, коммитит `src/data`, если есть diff, и публикует сайт. Расписания GitHub у него нет: запуски по нему опаздывали и пропускались. Упавший sync повторяется до трёх раз. Если после повторов sync так и не прошёл, ближайшая сборка публикует последний закоммиченный JSON.
+2. **Каждые 2 часа** (cron GitHub) — `ci-build.yml` собирает текущий `master` и публикует GitHub Pages, без sync. После успешного deploy вызывается `notify-omb`.
 
 Шаги:
 
@@ -19,7 +19,17 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 
 ## Внешний запуск
 
-Код триггера лежит в [`ci-cron.yml`](../.github/workflows/ci-cron.yml):
+Внешний таймер запускает [`ci-sync.yml`](../.github/workflows/ci-sync.yml) через `workflow_dispatch`: sync, `notify-omb`, deploy. Токену хватает права Actions: write:
+
+```bash
+curl -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/ci-sync.yml/dispatches" \
+  -d '{"ref":"master"}'
+```
+
+Тот же файл слушает и внешнее событие:
 
 ```yaml
 repository_dispatch:
@@ -34,7 +44,7 @@ repository_dispatch:
 2. `notify-omb` не вызывается: GET на omb.su `…/update` из этого прогона мог бы снова запустить `sync-deploy` и зациклить обновление.
 3. `deploy` собирает сайт из закоммиченного JSON и публикует GitHub Pages.
 
-Ручной `workflow_dispatch` файла `ci-cron.yml` после успешного sync вызывает `notify-omb` и деплоит. Расписание этого файла только синхронизирует краны. Прогон идёт с `master`: sync коммитит только туда.
+`workflow_dispatch` файла `ci-sync.yml` после успешного sync вызывает `notify-omb` и деплоит. Прогон идёт с `master`: sync коммитит только туда.
 
 Вызов:
 
@@ -49,7 +59,7 @@ curl -X POST \
 - `GITHUB_TOKEN` — токен вызывающей стороны с правом Contents: write. В репозитории и в секретах Actions его хранить не нужно.
 - `GITHUB_REPOSITORY` — `владелец/имя` этого репозитория.
 - Успешный ответ API — `204 No Content`. Это значит, что GitHub принял событие.
-- Сам workflow стартует только когда `ci-cron.yml` с этим триггером уже лежит в `master`. Пока изменение в другой ветке, ответ всё равно может быть `204`, а прогон не начнётся.
+- Сам workflow стартует только когда `ci-sync.yml` с этим триггером уже лежит в `master`. Пока изменение в другой ветке, ответ всё равно может быть `204`, а прогон не начнётся.
 - Ручной запуск из вкладки Actions по-прежнему доступен через `workflow_dispatch` у того же файла.
 
 ## Workflows
@@ -57,7 +67,7 @@ curl -X POST \
 | Файл                                | Роль                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `ci-master.yml`                     | push в `master` / manual                                           |
-| `ci-cron.yml`                       | cron `*/30 * * * *` (UTC): только sync. Manual и `sync-deploy` ещё деплоят |
+| `ci-sync.yml`                       | `workflow_dispatch` (таймер, manual): sync, notify, deploy. `sync-deploy`: sync и deploy |
 | `ci-build.yml`                      | cron `0 */2 * * *` (UTC) / manual: build текущего `master`, затем notify |
 | `sync-taps.yml`                     | reusable sync + commit                                             |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
@@ -70,13 +80,13 @@ curl -X POST \
 
 1. Build **не** получает `PRIVATE_PRICE_*`, `PRIVATE_SUPABASE_*` и private Untappd — только PUBLIC_*. Sync читает `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY`) для книги цен.
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor). На `master` sync checkout берёт текущий tip, а не SHA исходного прогона: повторный запуск иначе пушит поверх устаревшей истории и получает `rejected`. Если `master` сдвинулся уже во время job, коммит rebase’ится и пушится ещё раз.
-3. `GITHUB_TOKEN` push **не** триггерит новый master workflow. Закоммиченные краны публикует cron сборки раз в 2 часа.
-4. Deploy использует concurrency group `pages`, `cancel-in-progress: true`. Расписание sync использует группу `sync-taps`, чтобы не отменять публикацию.
+3. `GITHUB_TOKEN` push **не** триггерит новый master workflow. Закоммиченные краны публикует сам `ci-sync.yml`, а cron сборки раз в 2 часа остаётся запасным.
+4. Все прогоны с deploy, включая `ci-sync.yml`, используют concurrency group `pages`, `cancel-in-progress: true`.
 5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
-7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У расписания sync deploy нет. У manual и `sync-deploy` при падении sync deploy не стартует.
+7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). У `ci-sync.yml` при падении sync deploy не стартует.
 8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. Иначе повторная сборка кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт.
-9. Планировщик GitHub **не гарантирует** точные полчаса и два часа.
+9. Планировщик GitHub **не гарантирует** точные два часа.
 10. Внешний запуск описан в разделе [Внешний запуск](#внешний-запуск). У `sync-deploy` при падении sync deploy не стартует. `sync-deploy` не вызывает `notify-omb`.
 
 ## Ветки

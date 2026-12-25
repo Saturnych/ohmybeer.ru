@@ -5,7 +5,7 @@ import { readRepoFile, workflowStepScript } from './helpers.mjs';
 const retry = readRepoFile('.github/workflows/retry-failed-pages.yml');
 const sync = readRepoFile('.github/workflows/sync-taps.yml');
 const master = readRepoFile('.github/workflows/ci-master.yml');
-const cron = readRepoFile('.github/workflows/ci-cron.yml');
+const tapSync = readRepoFile('.github/workflows/ci-sync.yml');
 const pagesBuild = readRepoFile('.github/workflows/ci-build.yml');
 const build = readRepoFile('.github/workflows/build-deploy.yml');
 const e2e = readRepoFile('.github/test/e2e-tests.yml');
@@ -17,9 +17,9 @@ test('retry workflow reruns a failed Pages run up to three times', () => {
 	assert.match(retry, /actions: write/);
 
 	const script = workflowStepScript(retry, 'Re-run the workflow');
-	assert.match(retry, /Cron tap sync/);
+	assert.match(retry, /- Tap sync\n/);
 	assert.match(retry, /Cron GH Pages build/);
-	assert.match(script, /Cron tap sync/);
+	assert.match(script, /"\$WORKFLOW" = "Tap sync"/);
 	assert.match(script, /sleep "\$\(\( \(ATTEMPT - 1\) \* 300 \)\)"/);
 	assert.match(script, /skipping the rerun/);
 	assert.match(script, /select\(\.name == "github-pages"\)/);
@@ -49,15 +49,21 @@ test('build and e2e take the Node version from .nvmrc', () => {
 	assert.doesNotMatch(build, /node-version: /);
 });
 
-test('master deploys after a failed sync, scheduled sync does not deploy', () => {
+test('master deploys after a failed sync, tap sync deploys only after a successful one', () => {
 	assert.match(master, /needs\.sync\.result == 'success' \|\| needs\.sync\.result == 'failure'/);
-	assert.match(cron, /cron: '\*\/30 \* \* \* \*'/);
-	assert.match(cron, /github\.event_name != 'schedule'/);
-	assert.match(cron, /needs\.sync\.result == 'success'/);
-	assert.doesNotMatch(cron, /needs\.sync\.result == 'failure'/);
-	assert.match(cron, /github\.event_name == 'workflow_dispatch'/);
-	assert.match(cron, /sync-taps/);
-	assert.match(cron, /github\.event_name == 'schedule' && 'sync-taps' \|\| 'pages'/);
+	assert.match(tapSync, /needs\.sync\.result == 'success'/);
+	assert.doesNotMatch(tapSync, /needs\.sync\.result == 'failure'/);
+	assert.match(tapSync, /github\.event_name == 'workflow_dispatch'/);
+	assert.match(tapSync, /sync-taps\.yml/);
+	assert.match(tapSync, /group: 'pages'/);
+});
+
+test('tap sync is started from outside, not by a GitHub schedule', () => {
+	assert.match(tapSync, /^name: Tap sync$/m);
+	assert.match(tapSync, /^ {2}workflow_dispatch:$/m);
+	assert.match(tapSync, /types: \[sync-deploy\]/);
+	assert.doesNotMatch(tapSync, /^\s*schedule:/m);
+	assert.doesNotMatch(tapSync, /cron: '/);
 });
 
 test('build cron publishes master every two hours without syncing taps', () => {
