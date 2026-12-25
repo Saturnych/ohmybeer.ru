@@ -6,6 +6,9 @@ on:
       sha:
         description: Commit that contains the refreshed tap list.
         value: ${{ jobs.sync.outputs.sha }}
+      price_updated:
+        description: "'true' when the price page has a date that master did not have yet."
+        value: ${{ jobs.sync.outputs.price_updated }}
 
 permissions:
   contents: write
@@ -17,6 +20,7 @@ jobs:
     timeout-minutes: 4
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
+      price_updated: ${{ steps.commit.outputs.price_updated }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -72,6 +76,15 @@ jobs:
           # checkout leaves a detached HEAD. Put the tap commit on master
           # so the push updates the branch without a second workflow run.
           git switch -C master
+          # Every tap carries the date of the price page in updatedAt.
+          price_date() { jq -r '[.[].updatedAt] | max // empty' 2>/dev/null || true; }
+          old_date="$(git show HEAD:src/data/taps.json | price_date)"
+          new_date="$(price_date < src/data/taps.json)"
+          price_updated=false
+          if [ -n "$new_date" ] && [ "$new_date" != "$old_date" ]; then
+            price_updated=true
+          fi
+          echo "Price date: ${old_date:-none} -> ${new_date:-none}, updated: $price_updated"
           git add src/data
           if git diff --cached --quiet; then
             echo "Tap data unchanged"
@@ -85,3 +98,4 @@ jobs:
             fi
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "price_updated=$price_updated" >> "$GITHUB_OUTPUT"

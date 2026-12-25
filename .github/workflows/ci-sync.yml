@@ -1,0 +1,57 @@
+name: Tap sync
+
+on:
+  # Started by the external timer (Supabase cron) or by hand. There is no
+  # GitHub schedule here: GitHub delays and drops scheduled runs under load.
+  workflow_dispatch:
+
+  # External callers POST /repos/{owner}/{repo}/dispatches with this event.
+  # GitHub reads this workflow from the default branch (master).
+  repository_dispatch:
+    types: [sync-deploy]
+
+# contents: write is required so the sync can commit refreshed tap data.
+# actions: write lets the last job start the Pages build.
+permissions:
+  contents: write
+  actions: write
+
+# Sync does not publish, so it must not cancel a Pages deploy. A running sync
+# is not cancelled either: it could stop between the commit and the build start.
+concurrency:
+  group: 'sync-taps'
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    uses: ./.github/workflows/sync-taps.yml
+    secrets: inherit
+
+  start-build:
+    needs: sync
+    # Publish right after the sync, and only when the price page has a new date.
+    # If omb.su answers the build's ping with another sync, the date is already
+    # known and the chain stops here.
+    if: ${{ needs.sync.outputs.price_updated == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # workflow_dispatch is one of the events that GITHUB_TOKEN may trigger.
+      # A separate run keeps its own retries: rerunning this workflow after a
+      # failed deploy would find the date unchanged and publish nothing.
+      - name: Start the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # This job does not check out the repo, so gh cannot infer it from git.
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for attempt in 1 2 3; do
+            if gh workflow run ci-build.yml --ref master; then
+              echo "Started ci-build.yml"
+              exit 0
+            fi
+            echo "Attempt $attempt to start ci-build.yml failed"
+            sleep 10
+          done
+          echo "The next scheduled build will publish the new taps"
+          exit 1
