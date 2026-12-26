@@ -1,0 +1,21 @@
+{
+  "bid": 7730983,
+  "beer_name": "СУРИКАТ",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7730983_854d6_sm.jpeg",
+  "beer_abv": 4.5,
+  "beer_slug": "saliwa-surikat",
+  "beer_ibu": 0,
+  "beer_description": "Коллаба с московским баром OH MY BEER, приуроченная к их 8-летию.\r\n\r\nИтальянский пилснер с охмелением Kazbek и Hallertau Blanc. Сброжен двумя лагерными штаммами с лёгкой тиолизацией.",
+  "created_at": "Mon, 14 Dec 2026 11:10:27 +0000",
+  "beer_style": "Pilsner - Italian",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 18,
+  "id": "saliwa-surikat",
+  "brewery": "saliwa-brew",
+  "term": "Сурикат",
+  "parsed_term": "Сурикат",
+  "hash": "53616c69776120204f682c204d7920426565722120d0a1d183d180d0b8d0bad0b0d182"
+}

@@ -328,7 +328,18 @@
     "style": "IPA",
     "format": "РОЗЛИВ",
     "country": "Россия",
-    "updatedAt": "2026-12-26T15:39:00+03:00"
+    "updatedAt": "2026-12-26T15:39:00+03:00",
+    "brewery_name": "BIERBANK",
+    "brewery_slug": "bierbank",
+    "brewery_type": "Micro Brewery",
+    "beer_name": "Кружечка Под Ёлочкой IPA №8/2027",
+    "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7734588_1a44e_sm.jpeg",
+    "beer_slug": "bierbank-kruzhechka-pod-iolochkoi-ipa-no-8-2027",
+    "beer_abv": 6.5,
+    "beer_ibu": 50,
+    "beer_style": "IPA - American",
+    "term": "BIERBANK Кружечка под Елочкой 2027",
+    "hash": "4249455242414e4b20d09ad180d183d0b6d0b5d187d0bad0b020d0bfd0bed0b420d095d0bbd0bed187d0bad0bed0b92032303237"
   },
   {
     "id": 15,
@@ -478,7 +489,18 @@
     "style": "Italian Pilsner",
     "format": "Розлив",
     "country": "Россия",
-    "updatedAt": "2026-12-26T15:39:00+03:00"
+    "updatedAt": "2026-12-26T15:39:00+03:00",
+    "brewery_name": "SALIWA",
+    "brewery_slug": "saliwa-brew",
+    "brewery_type": "Nano Brewery",
+    "beer_name": "СУРИКАТ",
+    "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7730983_854d6_sm.jpeg",
+    "beer_slug": "saliwa-surikat",
+    "beer_abv": 4.5,
+    "beer_ibu": 0,
+    "beer_style": "Pilsner - Italian",
+    "term": "Сурикат",
+    "hash": "53616c69776120204f682c204d7920426565722120d0a1d183d180d0b8d0bad0b0d182"
   },
   {
     "id": 22,

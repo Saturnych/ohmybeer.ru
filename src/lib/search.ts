@@ -10,7 +10,8 @@ export const searchBeer = async (searchstring: string): Promise<Record<string, a
 	return Object.assign({ beers: {}, now: Date.now(), meta: result?.meta }, result?.response);
 };
 
-const normalizeBeerName = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
+export const normalizeBeerName = (value: string): string =>
+	value.trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 
 const editDistance = (left: string, right: string): number => {
 	const rows = left.length + 1;
@@ -40,10 +41,29 @@ const beerNameClose = (tapBeer: string, foundBeer: string): boolean => {
 	return editDistance(tap, found) <= 2;
 };
 
-const breweryNameMatches = (tap: Record<string, any>, breweryName: string): boolean =>
-	tap.brewery?.length > 0
-		? micromatch.isMatch(breweryName.trim().toLowerCase(), `${tap.brewery.trim().toLowerCase()}*`)
-		: !tap.brewery;
+const beerNameMatches = (tapBeer: string, foundBeer: string): boolean =>
+	micromatch.isMatch(normalizeBeerName(foundBeer), `${normalizeBeerName(tapBeer)}*`);
+
+// The tap list can omit a batch suffix that Untappd keeps, as in
+// "Кружечка под Елочкой 2027" and "Кружечка Под Ёлочкой IPA №8/2027".
+export const beerNameFitsTap = (tapBeer: string, foundBeer: string): boolean => {
+	if (beerNameMatches(tapBeer, foundBeer)) return true;
+	const tap = normalizeBeerName(tapBeer);
+	const found = normalizeBeerName(foundBeer);
+	const year = tap.match(/\b(20\d{2})\b/)?.[1];
+	if (!year || !found.includes(year)) return false;
+	const stem = tap.replace(year, '').replace(/\s+/g, ' ').trim();
+	return stem.length >= 8 && found.startsWith(stem);
+};
+
+export const breweryNameMatches = (tap: Record<string, any>, breweryName: string): boolean => {
+	if (!(tap.brewery?.length > 0)) return !tap.brewery;
+	const tapName = normalizeBeerName(tap.brewery).replace(/,/g, '');
+	const found = normalizeBeerName(breweryName).replace(/,/g, '');
+	if (micromatch.isMatch(found, `${tapName}*`)) return true;
+	// A collaboration is stored as "Saliwa Oh, My Beer!", while Untappd keeps "SALIWA".
+	return found.length >= 4 && tapName.startsWith(`${found} `);
+};
 
 export const searchTap = async (tap: Record<string, any>): Promise<Record<string, any>> => {
 	let beer: Record<string, any> | null = null;
@@ -74,11 +94,7 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 			let matchedIndex = -1;
 			for (let ind = 0; ind < beers.items.length; ind++) {
 				const breweryMatches = breweryNameMatches(tap, beers.items[ind].brewery.brewery_name);
-				const beerMatches: boolean = micromatch.isMatch(
-					beers.items[ind].beer.beer_name.trim().toLowerCase(),
-					`${tap.beer.trim().toLowerCase()}*`,
-				);
-				if (breweryMatches && beerMatches) {
+				if (breweryMatches && beerNameFitsTap(tap.beer, beers.items[ind].beer.beer_name)) {
 					matchedIndex = ind;
 					break;
 				}

@@ -1,0 +1,21 @@
+{
+  "bid": 7734588,
+  "beer_name": "Кружечка Под Ёлочкой IPA №8/2027",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7734588_1a44e_sm.jpeg",
+  "beer_abv": 6.5,
+  "beer_slug": "bierbank-kruzhechka-pod-iolochkoi-ipa-no-8-2027",
+  "beer_ibu": 50,
+  "beer_description": "Соблюдать традиции - хорошая привычка, а наша новогодняя традиция – «Кружечка под Ёлочкой»! Восьмая версия «кружечки» - яркий, согревающий IPA, который пахнет самым настоящим праздником. За мощный новогодний аромат отвечает щедрое сочное охмеление Mosaic.",
+  "created_at": "Thu, 17 Dec 2026 17:23:55 +0000",
+  "beer_style": "IPA - American",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 34,
+  "id": "bierbank-kruzhechka-pod-iolochkoi-ipa-no-8-2027",
+  "brewery": "bierbank",
+  "term": "BIERBANK Кружечка под Елочкой 2027",
+  "parsed_term": "BIERBANK Кружечка под Елочкой 2027",
+  "hash": "4249455242414e4b20d09ad180d183d0b6d0b5d187d0bad0b020d0bfd0bed0b420d095d0bbd0bed187d0bad0bed0b92032303237"
+}
