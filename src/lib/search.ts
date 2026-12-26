@@ -1,6 +1,13 @@
 import micromatch from 'micromatch';
 import { untappdApiCall } from './untappd.ts';
+import {
+	beerYearFitsTap,
+	breweryCollaborationMatches,
+	normalizeBeerName,
+} from './untappd-match.ts';
 import { fileExists, hashWithTextEncoder, parseJson, readFileSync, saveJsonFile } from './utils.ts';
+
+export { normalizeBeerName };
 
 export const searchBeer = async (searchstring: string): Promise<Record<string, any>> => {
 	const qstring: string = encodeURI(`q=${searchstring}`);
@@ -9,8 +16,6 @@ export const searchBeer = async (searchstring: string): Promise<Record<string, a
 	if (meta?.code !== 200) result = await untappdApiCall('search/beer', qstring, true);
 	return Object.assign({ beers: {}, now: Date.now(), meta: result?.meta }, result?.response);
 };
-
-const normalizeBeerName = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
 const editDistance = (left: string, right: string): number => {
 	const rows = left.length + 1;
@@ -40,10 +45,19 @@ const beerNameClose = (tapBeer: string, foundBeer: string): boolean => {
 	return editDistance(tap, found) <= 2;
 };
 
-const breweryNameMatches = (tap: Record<string, any>, breweryName: string): boolean =>
-	tap.brewery?.length > 0
-		? micromatch.isMatch(breweryName.trim().toLowerCase(), `${tap.brewery.trim().toLowerCase()}*`)
-		: !tap.brewery;
+const beerNameMatches = (tapBeer: string, foundBeer: string): boolean =>
+	micromatch.isMatch(normalizeBeerName(foundBeer), `${normalizeBeerName(tapBeer)}*`);
+
+export const beerNameFitsTap = (tapBeer: string, foundBeer: string): boolean =>
+	beerNameMatches(tapBeer, foundBeer) || beerYearFitsTap(tapBeer, foundBeer);
+
+export const breweryNameMatches = (tap: Record<string, any>, breweryName: string): boolean => {
+	if (!(tap.brewery?.length > 0)) return !tap.brewery;
+	const tapName = normalizeBeerName(tap.brewery).replace(/,/g, '');
+	const found = normalizeBeerName(breweryName).replace(/,/g, '');
+	if (micromatch.isMatch(found, `${tapName}*`)) return true;
+	return breweryCollaborationMatches(tap.brewery, breweryName);
+};
 
 export const searchTap = async (tap: Record<string, any>): Promise<Record<string, any>> => {
 	let beer: Record<string, any> | null = null;
@@ -74,11 +88,7 @@ export const searchTap = async (tap: Record<string, any>): Promise<Record<string
 			let matchedIndex = -1;
 			for (let ind = 0; ind < beers.items.length; ind++) {
 				const breweryMatches = breweryNameMatches(tap, beers.items[ind].brewery.brewery_name);
-				const beerMatches: boolean = micromatch.isMatch(
-					beers.items[ind].beer.beer_name.trim().toLowerCase(),
-					`${tap.beer.trim().toLowerCase()}*`,
-				);
-				if (breweryMatches && beerMatches) {
+				if (breweryMatches && beerNameFitsTap(tap.beer, beers.items[ind].beer.beer_name)) {
 					matchedIndex = ind;
 					break;
 				}
