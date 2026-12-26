@@ -196,6 +196,7 @@ src/lib/price.ts              HTML прайса
 src/lib/price-book.ts         Supabase omb_price_book
 src/lib/price-match.ts        матчинг цен (БД + Excel fallback)
 src/lib/search.ts             Untappd / hash cache
+src/lib/untappd-match.ts      ё=е, год в имени, коллаборация
 src/lib/taps.ts               Map beer_slug → tap
 src/lib/runtime-env.ts        env для Astro + Node
 src/pages/taps/index.astro    UI кранов (только collection)
