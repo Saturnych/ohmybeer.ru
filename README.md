@@ -10,7 +10,7 @@ yarn dev           # http://localhost:3333
 yarn build         # только рендер из committed JSON
 ```
 
-`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса; цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` гоняет sync → notify-omb → deploy. Краны обновляет `ci-sync.yml`: его запускает внешний таймер или человек, расписания GitHub у него нет. Если у прайса новая дата или эта дата ещё не опубликована, он сразу запускает `ci-build.yml`, который собирает сайт и пингует omb.su. Своего расписания у `ci-build.yml` нет.
+`yarn sync` обновляет `src/data/taps.json` и `src/data/search.json` из прайса (в CI страницу загружают сразу пять runner'ов: части из них сервер прайса не отвечает); цены берёт из Supabase `omb_price_book` (slug этого бара), иначе из Excel. `yarn build` сеть за ценами не ходит. На Pages push в `master` гоняет sync → notify-omb → deploy. Краны обновляет `ci-sync.yml`: его запускает внешний таймер или человек, расписания GitHub у него нет. Если у прайса новая дата или эта дата ещё не опубликована, он сразу запускает `ci-build.yml`, который собирает сайт и пингует omb.su. Своего расписания у `ci-build.yml` нет.
 
 ## Внешний запуск sync и deploy
 

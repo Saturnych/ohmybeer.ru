@@ -34,6 +34,7 @@
 
 ## GitHub Actions
 
+- Job `price` получает только `PRIVATE_PRICE_URL`. `PRICE_TABLE_DIR` — не секрет: каталог с уже загруженными таблицами прайса, его задаёт `sync-taps.yml`, локально не нужен.
 - Sync job: `secrets: inherit` (PRIVATE + PUBLIC). Для цен из БД нужен секрет `PRIVATE_SUPABASE_SECRET_KEY` (или `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY`).
 - Deploy/build: только PUBLIC_* (OAuth-страница).
 - Notify omb: `vars.OMB_UPDATE_URL` или сборка URL из `PUBLIC_APP_NAME` (слаг не хардкодить в workflow — secret scanners).

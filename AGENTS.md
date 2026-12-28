@@ -82,7 +82,7 @@ yarn test                # Playwright
 
 ```text
 yarn sync  →  scripts/sync-taps.ts (tsx)
-  1. HTML прайса (PRIVATE_PRICE_URL)
+  1. HTML прайса (PRIVATE_PRICE_URL); в CI — таблица из PRICE_TABLE_DIR, если она есть
   2. обогащение Untappd / локальный beers_hash
   3. запись search.json
   4. цены: БД omb_price_book (slug бара), иначе Excel (normalizeLabel Map, не micromatch)
@@ -130,7 +130,7 @@ Workflows в `.github/workflows/`:
 | `ci-master.yml`                     | push в `master` / manual → sync → notify-omb → deploy                          |
 | `ci-sync.yml`                       | без расписания GitHub. `workflow_dispatch` (внешний таймер, manual) и `repository_dispatch` `sync-deploy` → sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual → build текущего `master` → notify-omb |
-| `sync-taps.yml`                     | reusable: `yarn sync`, коммит `src/data` при diff                              |
+| `sync-taps.yml`                     | reusable: job `price` (прайс с пяти runner'ов одновременно), затем `yarn sync`, коммит `src/data` при diff |
 | `notify-omb.yml`                    | reusable: GET omb.su update (`ok:true`, до 3 попыток); отдельный job           |
 | `build-deploy.yml`                  | reusable: offline `yarn build`, upload artifact, deploy Pages                  |
 | `ci-checks.yml`                     | `node --test test/ci/*.test.mjs` на pull request и push в `master`             |
@@ -142,12 +142,13 @@ Workflows в `.github/workflows/`:
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor `github-actions[bot]`). На `master` sync делает checkout текущего tip и при отказе push rebase’ит коммит кранов: повтор workflow со старого SHA иначе падает на `git push`.
 3. GITHUB_TOKEN push **не** триггерит новый master workflow. Исключение — `workflow_dispatch`: так `ci-sync.yml` запускает `ci-build.yml` (`actions: write`).
 4. Deploy: concurrency group `pages`, `cancel-in-progress: true`. `ci-sync.yml`: группа `sync-taps` без отмены, чтобы не прервать его между коммитом и запуском сборки.
-5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
+5. Deploy: один attempt в job; повтор — через `retry-failed-pages.yml` (сначала удалить артефакты `github-pages` этого run, затем полный `gh run rerun`, не `--failed`). Job `price` `timeout-minutes: 3`, sync job `timeout-minutes: 4`, axios к прайсу `timeout: 15s`, чтобы hung price не держал проверку часами.
 6. Push в `master`: `sync` → `notify-omb` → `deploy`. `ci-sync.yml`: `sync` → `start-build` (только если `updatedAt` прайса новый или ещё не опубликован в `/taps/feed.xml`). `ci-build.yml`: `deploy` → `notify-omb`. Падение notify не блокирует уже прошедший deploy.
 7. `notify-omb`: GET omb.su `…/update` (URL = `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update`), успех = JSON `ok: true` (до 3 попыток).
 8. При пуше в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync ничего не публикует; после трёх повторов это допустимо.
 9. Планировщик GitHub задерживает и пропускает запуски, поэтому расписания нет ни у `ci-sync.yml`, ни у `ci-build.yml`.
 10. Внешний таймер — задание `pg_cron` `ohmybeer-sync-deploy` в Supabase, в 0 минут каждого часа (`0 * * * *`, GMT), токен в Vault `ohmybeer_actions_token`. SQL задания: [`supabase/ohmybeer-sync-cron.sql`](./supabase/ohmybeer-sync-cron.sql). Как положить токен в Vault: [`docs/ci-cd.md`](./docs/ci-cd.md#таймер). <!-- pragma: allowlist secret --> При переименовании `ci-sync.yml` поменять URL и там. Запрос: `POST /repos/$GITHUB_REPOSITORY/actions/workflows/ci-sync.yml/dispatches` с `{"ref":"master"}` (токен с Actions: write). Событие `sync-deploy`: `POST /repos/$GITHUB_REPOSITORY/dispatches` (токен с Contents: write). Оба запускают `ci-sync.yml` с `master`: sync, а при новой или ещё не опубликованной дате прайса `ci-build.yml` (deploy и ping omb.su). При прежней опубликованной дате публикации нет, поэтому цикла с omb.su не будет.
+11. Сервер прайса не отвечает части runner'ов GitHub в Azure, а облако для runner'а выбрать нельзя. Поэтому job `price` запускает `yarn price` на пяти runner'ах, и `yarn sync` берёт таблицу с самой новой датой, а без таблиц загружает прайс сам. Сбой отдельного runner'а не должен красить прогон (`continue-on-error`). В артефакты класть только разобранные краны, не HTML: репозиторий публичный. Подробнее: [`docs/ci-cd.md`](./docs/ci-cd.md#загрузка-прайса).
 
 Для записи в `master` боту нужно право push (branch protection).
 
@@ -192,7 +193,9 @@ Workflows в `.github/workflows/`:
 
 ```text
 scripts/sync-taps.ts          оркестрация sync
+scripts/fetch-price.ts        загрузка прайса в файл (CI)
 src/lib/price.ts              HTML прайса
+src/lib/price-table.ts        таблица прайса в файле
 src/lib/price-book.ts         Supabase omb_price_book
 src/lib/price-match.ts        матчинг цен (БД + Excel fallback)
 src/lib/search.ts             Untappd / hash cache

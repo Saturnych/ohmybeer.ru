@@ -49,13 +49,18 @@ for (const key of syncEnvKeys) {
 }
 
 const { getPriceTableData } = await import('../src/lib/price.ts');
+const { loadPriceTable } = await import('../src/lib/price-table.ts');
 const { applyTapPrices, loadPriceMap } = await import('../src/lib/price-match.ts');
 const { loadVenuePriceBook } = await import('../src/lib/price-book.ts');
 const { searchTaps } = await import('../src/lib/search.ts');
 const { saveJsonFile } = await import('../src/lib/utils.ts');
 
 const priceUrl = process.env.PRIVATE_PRICE_URL || '';
-const { taps: fetched, updatedAt } = await getPriceTableData();
+// In CI other runners have already fetched the page (see sync-taps.yml).
+// Without their files this process fetches it itself.
+const priceTable = loadPriceTable(process.env.PRICE_TABLE_DIR || '');
+console.log(priceTable ? 'Price page: from PRICE_TABLE_DIR' : 'Price page: fetching here');
+const { taps: fetched, updatedAt } = priceTable ?? (await getPriceTableData());
 
 if (!fetched?.length) {
 	if (!priceUrl) {

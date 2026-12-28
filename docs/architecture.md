@@ -53,7 +53,7 @@ PRIVATE_PRICE_URL ──► yarn sync ──► src/data/*.json (git)
 | `src/data/`                       | JSON коллекций + Excel + site.json                            |
 | `src/styles/`                     | CSS (в т.ч. шрифты)                                           |
 | `static/`                         | `publicDir` (шрифты, ассеты, robots, llms.txt) — не `public/` |
-| `scripts/`                        | `sync-taps.ts`                                                |
+| `scripts/`                        | `sync-taps.ts`, `fetch-price.ts` (загрузка прайса в CI)       |
 | `.github/workflows/`              | CI/CD                                                         |
 
 ## Алиасы импорта
@@ -68,7 +68,9 @@ Env: `src/lib/runtime-env.ts` (Astro `import.meta.env` + `process.env`).
 
 ```text
 scripts/sync-taps.ts     оркестрация sync
+scripts/fetch-price.ts   загрузка прайса в файл для sync (CI)
 src/lib/price.ts         HTML прайса
+src/lib/price-table.ts   таблица прайса в файле: запись и выбор самой новой
 src/lib/price-book.ts    Supabase omb_price_book (slug этого бара)
 src/lib/price-match.ts   матчинг цен: БД, иначе Excel
 src/lib/search.ts        Untappd / beers_hash

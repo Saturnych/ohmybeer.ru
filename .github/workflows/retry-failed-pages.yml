@@ -40,7 +40,7 @@ jobs:
           echo "Workflow \"$WORKFLOW\" failed on attempt $ATTEMPT (run $RUN_ID)"
 
           # The price host drops connections from some runners. Each rerun gets
-          # a new runner, so wait a little longer every time: 0, 5, 10 minutes.
+          # new runners, so wait a little longer every time: 0, 5, 10 minutes.
           sleep "$(( (ATTEMPT - 1) * 300 ))"
 
           # A newer run of the same job supersedes this one. A tap sync does

@@ -11,7 +11,7 @@ yarn sync   # tsx scripts/sync-taps.ts
 ## Пайплайн
 
 ```text
-1. HTML прайса (PRIVATE_PRICE_URL) → cheerio / price.ts
+1. HTML прайса (PRIVATE_PRICE_URL) → cheerio / price.ts; в CI — готовая таблица из PRICE_TABLE_DIR
 2. Обогащение Untappd / локальный beers_hash (search.ts)
 3. Запись search.json
 4. Цены: сначала `omb_price_book` для slug этого бара, если строки нет — Excel (`price-match.ts`, `normalizeLabel` Map — не micromatch)
@@ -26,6 +26,8 @@ yarn sync   # tsx scripts/sync-taps.ts
 | URL есть, кранов 0      | 1   | не трогает (**никогда** не писать пустой taps.json) |
 | В прайсе нет даты       | 1   | не трогает                                          |
 | Успех                   | 0   | пишет JSON                                          |
+
+В CI прайс заранее загружают несколько runner'ов командой `yarn price <файл.json>` (`scripts/fetch-price.ts`), и `yarn sync` берёт из `PRICE_TABLE_DIR` таблицу с самой новой датой (`src/lib/price-table.ts`). Пустые таблицы и таблицы без даты пропускаются. Если переменная не задана или подходящей таблицы нет, `yarn sync` загружает прайс сам. `yarn price` выходит с кодом 1, если нет `PRIVATE_PRICE_URL`, кранов или даты, и файл тогда не пишет.
 
 ## Цена на сайте
 
@@ -53,6 +55,8 @@ yarn sync   # tsx scripts/sync-taps.ts
 ## CI
 
 Без `PRIVATE_PRICE_URL` job в CI падает, хотя сам `yarn sync` в этом случае выходит с кодом 0.
+
+Прайс загружают пять runner'ов одновременно, потому что части runner'ов GitHub сервер прайса не отвечает. Подробнее: [ci-cd.md](./ci-cd.md#загрузка-прайса).
 
 Sync на `master` забирает текущую вершину ветки, даже если workflow перезапустили со старого SHA. Коммит списка кранов пушится в `master`; если ветка успела уйти вперёд, job делает rebase и пушит снова.
 

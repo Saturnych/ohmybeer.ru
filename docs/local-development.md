@@ -21,6 +21,7 @@ yarn playwright   # браузеры для e2e
 | ----------------- | ------------------------------------------------------------- |
 | `yarn dev`        | Dev-сервер `http://localhost:3333` (`--host`)                 |
 | `yarn sync`       | Обновить `src/data/taps.json` / `search.json` (нужны секреты) |
+| `yarn price <файл>` | Только загрузить прайс в JSON, нужен CI (`PRIVATE_PRICE_URL` из shell) |
 | `yarn sync:dev`   | sync + dev                                                    |
 | `yarn sync:build` | sync + production build                                       |
 | `yarn build`      | Offline-рендер из committed JSON → `dist/`                    |

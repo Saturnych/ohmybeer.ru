@@ -11,13 +11,26 @@ Push в `master` по-прежнему делает sync, notify и deploy.
 
 Шаги:
 
-1. **sync** — `yarn sync`, коммит `src/data` при diff (`sync-taps.yml`)
+1. **sync** — пять runner'ов одновременно загружают прайс, затем `yarn sync` и коммит `src/data` при diff (`sync-taps.yml`, см. [Загрузка прайса](#загрузка-прайса))
 2. **notify-omb** — GET update URL omb.su, JSON `ok: true`, до 3 попыток (`notify-omb.yml`)
 3. **deploy** — offline `yarn build`, artifact, GitHub Pages (`build-deploy.yml`)
 
 На push в `master` порядок такой: sync → notify-omb → deploy. `ci-sync.yml` делает только sync и при новой или ещё не опубликованной дате прайса запускает `ci-build.yml`. Сборка идёт как deploy → notify-omb.
 
 Падение notify **не** красит sync и **не** блокирует уже идущий deploy.
+
+## Загрузка прайса
+
+Сервер прайса отвечает не всем runner'ам GitHub. С 13 по 28 декабря 2026 года прайс загрузили все runner'ы в AWS (39 из 39), а в Azure запрос завис примерно у четырёх из десяти. Облако для `ubuntu-latest` выбирает GitHub, указать его в workflow нельзя. Второй запрос с того же runner'а не помог ни разу.
+
+Поэтому в `sync-taps.yml` два job:
+
+1. **`price`** — пять runner'ов одновременно выполняют `yarn price`: загружают страницу, разбирают её и сохраняют краны в артефакт `price-table-<попытка>-<номер>`. Сбой отдельного runner'а ожидаем и не делает прогон красным.
+2. **`sync`** — скачивает эти артефакты, берёт таблицу с самой новой датой и выполняет `yarn sync`. Если не ответили все пять, `yarn sync` загружает прайс сам. Прогон падает, только если не вышло и это; дальше работает `retry-failed-pages.yml`.
+
+В артефакте лежат только разобранные краны, те же данные, что sync коммитит в `src/data`. Исходную страницу туда не кладём: репозиторий публичный, а в ней может быть адрес из `PRIVATE_PRICE_URL`. Артефакты хранятся один день.
+
+Это обходит блокировку, но не снимает её. Если сервер прайса не отвечает никому, sync упадёт, как и раньше.
 
 ## Таймер
 
@@ -137,7 +150,7 @@ curl -X POST \
 | `ci-master.yml`                     | push в `master` / manual: sync → notify-omb → deploy               |
 | `ci-sync.yml`                       | `workflow_dispatch` (таймер, manual) и `sync-deploy`: sync; при новой или ещё не опубликованной дате прайса запускает `ci-build.yml` |
 | `ci-build.yml`                      | без расписания: запуск из `ci-sync.yml` или manual. Build текущего `master`, затем notify |
-| `sync-taps.yml`                     | reusable sync + commit                                             |
+| `sync-taps.yml`                     | reusable: job `price` (прайс с пяти runner'ов), затем sync + commit |
 | `notify-omb.yml`                    | reusable notify (отдельный job)                                    |
 | `build-deploy.yml`                  | reusable build + Pages                                             |
 | `retry-failed-pages.yml`            | при failure sync/build/master и `run_attempt < 4` повторяет прогон до трёх раз с паузами 0, 5 и 10 минут: удаляет его артефакты `github-pages` и делает `gh run rerun` целиком. Более новый sync не отменяет повтор deploy, и наоборот. Job без checkout, поэтому задаёт `GH_REPO` |
@@ -149,7 +162,7 @@ curl -X POST \
 2. Sync коммитит от `github-actions[bot]`. Push бота **не** должен снова гонять sync (`ci-master` пропускает actor). На `master` sync checkout берёт текущий tip, а не SHA исходного прогона: повторный запуск иначе пушит поверх устаревшей истории и получает `rejected`. Если `master` сдвинулся уже во время job, коммит rebase’ится и пушится ещё раз.
 3. `GITHUB_TOKEN` push **не** триггерит новый master workflow. Исключение — `workflow_dispatch`: так `ci-sync.yml` запускает `ci-build.yml` (нужно право `actions: write`).
 4. Deploy использует concurrency group `pages`, `cancel-in-progress: true`. `ci-sync.yml` не публикует и использует группу `sync-taps` без отмены: иначе прогон может прерваться между коммитом и запуском сборки.
-5. Sync job `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
+5. Job `price` `timeout-minutes: 3`, job `sync` `timeout-minutes: 4`; axios к прайсу ~15s — hung price не держит проверку часами.
 6. Notify URL: `vars.OMB_UPDATE_URL` или `https://omb.su/${PUBLIC_APP_NAME}/update` — слаг не хардкодить в YAML.
 7. Push в master: если sync упал, deploy всё равно публикует pushed commit (старый taps JSON). `ci-sync.yml` при падении sync сборку не запускает.
 8. Повтор упавшего sync/build/master: сначала удалить артефакты `github-pages` этого run, потом `gh run rerun` без `--failed`. На master и в `ci-build.yml` повторная сборка иначе кладёт второй артефакт с тем же именем, и `deploy-pages` падает. `--failed` для master недостаточно: deploy зависит от sync, поэтому успешный повтор sync снова собирает сайт. Повтор `ci-sync.yml` заново синхронизирует краны и при необходимости снова запускает сборку.

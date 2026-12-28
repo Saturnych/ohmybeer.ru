@@ -14,6 +14,7 @@ alwaysApply: false
 # Sync and data
 
 - Orchestrator: `scripts/sync-taps.ts` (tsx). Exit 0 and leave files alone if `PRIVATE_PRICE_URL` is missing; exit 1 if URL is set but taps are empty — **never** write empty `taps.json`.
+- CI passes already fetched tables in `PRICE_TABLE_DIR` (`price-table.ts`, written by `scripts/fetch-price.ts`). The newest dated table wins; without one, sync fetches the page itself.
 - After scrape: stamp `updatedAt` as Moscow ISO (`+03:00`); display with `formatTapUpdatedAt` (gainup style, no comma).
 - Prices: first Supabase `omb_price_book` for this bar's venue slug (`price-book.ts`, secret `PRIVATE_SUPABASE_SECRET_KEY`); if missing, Excel via `price-match.ts` / `normalizeLabel` Map — not micromatch.
 - Untappd search matching may use micromatch; hash cache under `src/data/beers_hash/`.
