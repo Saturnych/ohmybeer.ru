@@ -18,7 +18,7 @@ Also see:
 ## Critical invariants
 
 1. **`yarn build` does not fetch taps.** It only renders committed `src/data/*.json`.
-2. Refresh taps with **`yarn sync`** (`scripts/sync-taps.ts`) when secrets are available.
+2. Refresh taps with **`yarn sync`** (`scripts/sync-taps.ts`) when secrets are available. In CI, five runners fetch the price page first (`yarn price`), because the price host does not answer some of them.
 3. Displayed price is **`Math.round(price / 2)`** (half-pour). Do not “fix” without an explicit ask.
 4. Sync prices: Supabase `omb_price_book` (this bar's venue slug) first, Excel if the row is missing. Secret: `PRIVATE_SUPABASE_SECRET_KEY`.
 5. Never commit secrets, `.env`, or private price/Untappd URLs.

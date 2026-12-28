@@ -39,6 +39,31 @@ test('sync checks out the current master tip and rebases a rejected push', () =>
 	assert.match(script, /Tap sync only commits on master/);
 });
 
+test('several runners fetch the price page and one good answer is enough', () => {
+	const price = sync.slice(sync.indexOf('\n  price:\n'), sync.indexOf('\n  sync:\n'));
+	const commit = sync.slice(sync.indexOf('\n  sync:\n'));
+	assert.match(price, /runner: \[1, 2, 3, 4, 5\]/);
+	assert.match(price, /fail-fast: false/);
+	// A blocked runner must not turn the whole run red: that would rerun a good
+	// sync and send a failure mail.
+	assert.match(price, /^ {4}continue-on-error: true$/m);
+	assert.match(price, /^ {8}continue-on-error: true$/m);
+	assert.match(price, /if: steps\.fetch\.outcome == 'success'/);
+	assert.match(price, /contents: read/);
+	assert.match(workflowStepScript(sync, 'Fetch the price page'), /yarn price price-table\.json/);
+
+	// The attempt number keeps a rerun away from the files of an older attempt.
+	assert.match(
+		price,
+		/name: price-table-\$\{\{ github\.run_attempt \}\}-\$\{\{ matrix\.runner \}\}/,
+	);
+	assert.match(commit, /pattern: price-table-\$\{\{ github\.run_attempt \}\}-\*/);
+	assert.match(commit, /needs: price/);
+	assert.match(commit, /if: \$\{\{ !cancelled\(\) \}\}/);
+	assert.match(commit, /PRICE_TABLE_DIR: \$\{\{ runner\.temp \}\}\/price-tables/);
+	assert.match(readRepoFile('package.json'), /"price": "tsx scripts\/fetch-price\.ts"/);
+});
+
 test('build and e2e take the Node version from .nvmrc', () => {
 	const nvmrc = readRepoFile('.nvmrc').trim();
 	assert.equal(nvmrc, '24.22.1');

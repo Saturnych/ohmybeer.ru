@@ -17,7 +17,60 @@ permissions:
   contents: write
 
 jobs:
+  # The price host does not answer some GitHub runners: every runner in AWS got
+  # the page, and about 4 in 10 runners in Azure timed out. A workflow cannot
+  # choose the cloud of its runner, and a second try on the same runner never
+  # helped. So several runners fetch the page at once, and one answer is enough.
+  price:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    # A blocked runner is expected here. It must not fail the run: that would
+    # rerun a good sync and send a failure mail.
+    continue-on-error: true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name == 'master' && 'master' || github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn
+
+      - name: Fetch the price page
+        id: fetch
+        continue-on-error: true
+        env:
+          PRIVATE_PRICE_URL: ${{ secrets.PRIVATE_PRICE_URL }}
+        run: |
+          yarn price price-table.json
+          mv price-table.json "price-table-${{ matrix.runner }}.json"
+
+      # Only the parsed taps, the same data that sync commits to src/data. The
+      # raw page could hold the private URL, and artifacts here are public.
+      - name: Hand the taps to the sync job
+        if: steps.fetch.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: price-table-${{ github.run_attempt }}-${{ matrix.runner }}
+          path: price-table-${{ matrix.runner }}.json
+          retention-days: 1
+
   sync:
+    needs: price
+    # Run even if a price job broke: sync can still fetch the page itself.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # Fail fast so master deploy is not blocked by a hung price/Untappd call.
     timeout-minutes: 4
@@ -44,9 +97,19 @@ jobs:
       - name: Install dependencies
         run: yarn
 
+      # No files is not an error here: sync then fetches the page itself.
+      - name: Collect the fetched price pages
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: price-table-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/price-tables
+          merge-multiple: true
+
       - name: Refresh tap list
         uses: nick-fields/retry@v3
         env:
+          PRICE_TABLE_DIR: ${{ runner.temp }}/price-tables
           PUBLIC_UNTAPPD_API_URL: ${{ vars.PUBLIC_UNTAPPD_API_URL }}
           PUBLIC_UNTAPPD_CLIENT_ID: ${{ vars.PUBLIC_UNTAPPD_CLIENT_ID }}
           PRIVATE_UNTAPPD_CLIENT_ID: ${{ secrets.PRIVATE_UNTAPPD_CLIENT_ID }}
