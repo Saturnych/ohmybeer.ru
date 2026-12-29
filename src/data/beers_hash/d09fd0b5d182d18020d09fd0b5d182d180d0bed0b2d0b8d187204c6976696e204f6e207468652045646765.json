@@ -1,0 +1,21 @@
+{
+  "bid": 7647154,
+  "beer_name": "Livin' On the Edge",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7647154_fe693_sm.jpeg",
+  "beer_abv": 4.7,
+  "beer_slug": "piotr-petrovich-petr-petrovich-livin-on-the-edge",
+  "beer_ibu": 15,
+  "beer_description": "Sour Ale w/ Orange, Cranberry & Rosemary\r\n\r\nЯркий и насыщенный кислый эль созданный специально для тех, кто живёт на полную. Ведь он настолько же экстремально наполнен освежающим апельсином, терпкой клюквой и пряным розмарином. ",
+  "created_at": "Wed, 28 Oct 2026 13:26:41 +0000",
+  "beer_style": "Sour - Fruited",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 13,
+  "id": "piotr-petrovich-petr-petrovich-livin-on-the-edge",
+  "brewery": "pyotr-petrovich-petr-petrovich",
+  "term": "Петр Петрович Livin On the Edge",
+  "parsed_term": "Петр Петрович Livin On the Edge",
+  "hash": "d09fd0b5d182d18020d09fd0b5d182d180d0bed0b2d0b8d187204c6976696e204f6e207468652045646765"
+}
