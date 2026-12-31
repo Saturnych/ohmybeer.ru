@@ -1,0 +1,21 @@
+{
+  "bid": 6960924,
+  "beer_name": "КОТОФЕЙ СПОНТАНЫЧ",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-6960924_4908b_sm.jpeg",
+  "beer_abv": 4.5,
+  "beer_slug": "saliwa-kotofei-spontanych",
+  "beer_ibu": 35,
+  "beer_description": "Коллаборация с баром Спонтан!\r\nНовозеландский пилснер, охмелённый новозеландским Каскадом урожая 2026 года. Сброжен блендом лагерных штаммов с лёгкой тиолизацией.\r\nОформление этикетки – Алиса Тычук, 7 лет.",
+  "created_at": "Tue, 29 Sep 2026 06:17:57 +0000",
+  "beer_style": "Pilsner - New Zealand",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 183,
+  "id": "saliwa-kotofei-spontanych",
+  "brewery": "saliwa-brew",
+  "term": "Saliwa Котофей Спонтаныч",
+  "parsed_term": "Saliwa Котофей Спонтаныч",
+  "hash": "53616c69776120d09ad0bed182d0bed184d0b5d0b920d0a1d0bfd0bed0bdd182d0b0d0bdd18bd187"
+}
