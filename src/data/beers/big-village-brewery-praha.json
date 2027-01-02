@@ -1,0 +1,21 @@
+{
+  "bid": 7719758,
+  "beer_name": "PRAHA",
+  "beer_label": "https://assets.untappd.com/site/beer_logos/beer-7719758_65312_sm.jpeg",
+  "beer_abv": 5,
+  "beer_slug": "big-village-brewery-praha",
+  "beer_ibu": 40,
+  "beer_description": "Сваренный по двухотварочной схеме чешский пилснер с мягким солодовым вкусом, благородной хмелевой горечью, травянистыми нотами и чистым освежающим послевкусием.",
+  "created_at": "Mon, 07 Dec 2026 08:32:42 +0000",
+  "beer_style": "Pilsner - Czech / Bohemian",
+  "in_production": 1,
+  "auth_rating": 0,
+  "wish_list": false,
+  "is_non_alcoholic": false,
+  "checkin_count": 161,
+  "id": "big-village-brewery-praha",
+  "brewery": "big-village-brewery",
+  "term": "Big Village PRAHA",
+  "parsed_term": "Big Village PRAHA",
+  "hash": "4269672056696c6c616765205052414841"
+}
